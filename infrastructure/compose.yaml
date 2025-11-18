@@ -1,4 +1,4 @@
-name: kdg
+name: banditgames
 
 services:
   app_postgres:
@@ -12,7 +12,7 @@ services:
     ports:
       - '5443:5432'
     networks:
-      - kdg-backend
+      - banditgames-backend
     volumes:
       - ./postgresql/data:/var/lib/postgresql
       - ./init-scripts/sql:/docker-entrypoint-initdb.d
@@ -26,7 +26,7 @@ services:
       - "5672:5672" #AMQP
       - "15672:15672" #MGMT
     networks:
-      - kdg-backend
+      - banditgames-backend
     volumes:
       - ./rabbitmq/data/:/var/lib/rabbitmq/
       - ./rabbitmq/log/:/var/log/rabbitmq/
@@ -43,7 +43,7 @@ services:
     ports:
       - '3307:3306'
     networks:
-      - kdg-kc
+      - banditgames-kc
 
   idp_keycloak:
     image: quay.io/keycloak/keycloak:26.3
@@ -61,12 +61,12 @@ services:
     depends_on:
       - idp_mysql
     networks:
-      - kdg-kc
+      - banditgames-kc
 
 networks:
-  kdg-kc:
-    name: kdg-kc-network
+  banditgames-kc:
+    name: banditgames-kc-network
     driver: bridge
-  kdg-backend:
-    name: kdg-back-network
+  banditgames-backend:
+    name: banditgames-back-network
     driver: bridge

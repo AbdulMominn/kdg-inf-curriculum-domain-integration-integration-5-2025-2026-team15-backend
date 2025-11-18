@@ -1,0 +1,150 @@
+package com.banditgames.platform.games.adapter.in;
+
+import com.banditgames.platform.games.adapter.in.dto.GameDto;
+import com.banditgames.platform.games.adapter.in.mapper.GameDtoMapper;
+import com.banditgames.platform.games.adapter.in.request.AddAchievementRequest;
+import com.banditgames.platform.games.adapter.in.request.CreateGameRequest;
+import com.banditgames.platform.games.adapter.in.request.UpdateGameRequest;
+import com.banditgames.platform.games.adapter.in.response.AchievementIdResponse;
+import com.banditgames.platform.games.adapter.in.response.GameIdResponse;
+import com.banditgames.platform.games.domain.Game;
+import com.banditgames.platform.games.domain.GameId;
+import com.banditgames.platform.games.domain.Genre;
+import com.banditgames.platform.games.port.in.*;
+import com.banditgames.platform.games.port.out.LoadGamePort;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/games")
+public class GameController {
+
+    private final CreateGameUseCase createGameUseCase;
+    private final UpdateGameUseCase updateGameUseCase;
+    private final AddAchievementUseCase addAchievementUseCase;
+    private final ActivateGameUseCase activateGameUseCase;
+    private final LoadGamePort loadGamePort;
+    private final GameDtoMapper gameDtoMapper;
+
+    public GameController(
+            CreateGameUseCase createGameUseCase,
+            UpdateGameUseCase updateGameUseCase,
+            AddAchievementUseCase addAchievementUseCase,
+            ActivateGameUseCase activateGameUseCase,
+            LoadGamePort loadGamePort,
+            GameDtoMapper gameDtoMapper) {
+        this.createGameUseCase = createGameUseCase;
+        this.updateGameUseCase = updateGameUseCase;
+        this.addAchievementUseCase = addAchievementUseCase;
+        this.activateGameUseCase = activateGameUseCase;
+        this.loadGamePort = loadGamePort;
+        this.gameDtoMapper = gameDtoMapper;
+    }
+
+    @PostMapping
+    public ResponseEntity<GameIdResponse> createGame(@Valid @RequestBody CreateGameRequest request) {
+        CreateGameCommand command = new CreateGameCommand(
+            request.name(),
+            request.description(),
+            request.thumbnailUrl(),
+            Genre.valueOf(request.genre()),
+            request.gameUrl(),
+            request.minPlayers(),
+            request.maxPlayers(),
+            request.estimatedPlayTime()
+        );
+
+        GameId gameId = createGameUseCase.createGame(command);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(new GameIdResponse(gameId.id().toString()));
+    }
+
+    @PutMapping("/{gameId}")
+    public ResponseEntity<Void> updateGame(
+            @PathVariable String gameId,
+            @Valid @RequestBody UpdateGameRequest request) {
+        
+        UpdateGameCommand command = new UpdateGameCommand(
+            GameId.of(gameId),
+            request.name(),
+            request.description(),
+            request.thumbnailUrl(),
+            Genre.valueOf(request.genre())
+        );
+
+        updateGameUseCase.updateGame(command);
+
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{gameId}/achievements")
+    public ResponseEntity<AchievementIdResponse> addAchievement(
+            @PathVariable String gameId,
+            @Valid @RequestBody AddAchievementRequest request) {
+        
+        AddAchievementCommand command = new AddAchievementCommand(
+            GameId.of(gameId),
+            request.achievementName(),
+            request.achievementDescription(),
+            request.imageUrl(),
+            request.points()
+        );
+
+        var achievementId = addAchievementUseCase.addAchievement(command);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(new AchievementIdResponse(achievementId.id().toString()));
+    }
+
+    @PutMapping("/{gameId}/activate")
+    public ResponseEntity<Void> activateGame(@PathVariable String gameId) {
+        activateGameUseCase.activateGame(GameId.of(gameId));
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/{gameId}/deactivate")
+    public ResponseEntity<Void> deactivateGame(@PathVariable String gameId) {
+        activateGameUseCase.deactivateGame(GameId.of(gameId));
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping
+    public ResponseEntity<List<GameDto>> getAllGames() {
+        List<GameDto> games = loadGamePort.loadAllGames().stream()
+            .map(gameDtoMapper::toDto)
+            .toList();
+
+        return ResponseEntity.ok(games);
+    }
+
+    @GetMapping("/active")
+    public ResponseEntity<List<GameDto>> getActiveGames() {
+        List<GameDto> games = loadGamePort.loadActiveGames().stream()
+            .map(gameDtoMapper::toDto)
+            .toList();
+
+        return ResponseEntity.ok(games);
+    }
+
+    @GetMapping("/{gameId}")
+    public ResponseEntity<GameDto> getGame(@PathVariable String gameId) {
+        Game game = loadGamePort.loadGame(GameId.of(gameId))
+            .orElseThrow(() -> new IllegalArgumentException("Game not found"));
+
+        return ResponseEntity.ok(gameDtoMapper.toDto(game));
+    }
+
+    @GetMapping("/genre/{genre}")
+    public ResponseEntity<List<GameDto>> getGamesByGenre(@PathVariable String genre) {
+        List<GameDto> games = loadGamePort.loadGamesByGenre(genre).stream()
+            .map(gameDtoMapper::toDto)
+            .toList();
+
+        return ResponseEntity.ok(games);
+    }
+}

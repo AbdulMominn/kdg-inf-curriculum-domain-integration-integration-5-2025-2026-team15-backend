@@ -1,0 +1,148 @@
+### Variables
+@baseUrl = http://localhost:8080
+@contentType = application/json
+@keycloakUrl = http://localhost:8180
+
+### Test Player IDs
+@playerId1 = d938c638-20bf-46c5-b196-0ca708688dc5
+@playerId2 = 
+@playerId3 = 
+
+### Usernames for testing
+@username1=player_one
+@username2=player_two
+@username3=player_three
+
+### Client Credentials
+@clientId=backend-client
+@clientSecret=TkSpVhgC0xNtFnPzNjEA8IvQxiiCOGLK
+
+###############################################
+# AUTHENTICATION
+###############################################
+
+### Get Access Token for Player 1
+# @name login1
+POST {{keycloakUrl}}/realms/banditgames/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+&client_id={{clientId}}
+&client_secret={{clientSecret}}
+&username={{username1}}
+&password=password123
+
+### Get Access Token for Player 2
+# @name login2
+POST {{keycloakUrl}}/realms/banditgames/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+&client_id={{clientId}}
+&client_secret={{clientSecret}}
+&username={{username2}}
+&password=password123
+
+###############################################
+# 1. CREATE PLAYERS
+###############################################
+
+### Create Player 1
+POST {{baseUrl}}/api/players
+Content-Type: {{contentType}}
+Authorization: Bearer {{login1.response.body.access_token}}
+
+{
+  "username": "{{username1}}",
+  "email": "player1@example.com"
+}
+
+### Create Player 2
+POST {{baseUrl}}/api/players
+Content-Type: {{contentType}}
+Authorization: Bearer {{login2.response.body.access_token}}
+
+{
+  "username": "{{username2}}",
+  "email": "player2@example.com"
+}
+
+### Create Player 3
+POST {{baseUrl}}/api/players
+Content-Type: {{contentType}}
+
+{
+  "username": "{{username3}}",
+  "email": "player3@example.com"
+}
+
+###############################################
+# 2. GET ALL PLAYERS
+###############################################
+
+### Get all players
+GET {{baseUrl}}/api/players
+
+###############################################
+# 3. GET PLAYER BY ID
+###############################################
+
+### Get player by ID
+GET {{baseUrl}}/api/players/{{playerId1}}
+
+###############################################
+# 4. GET PLAYER BY USERNAME
+###############################################
+
+### Get player by username
+GET {{baseUrl}}/api/players/username/{{username1}}
+
+###############################################
+# 5. GET CURRENT PLAYER (ME)
+###############################################
+
+### Get current authenticated player
+GET {{baseUrl}}/api/players/me
+Authorization: Bearer {{login1.response.body.access_token}}
+
+### Try to get current player without auth (should fail)
+GET {{baseUrl}}/api/players/me
+
+###############################################
+# WORKFLOW TEST: Complete Player Lifecycle
+###############################################
+
+### 1. Create a new player
+POST {{baseUrl}}/api/players
+Content-Type: {{contentType}}
+
+{
+  "username": "workflow_test_player",
+  "email": "workflow@example.com"
+}
+
+### 2. Get the created player by username
+GET {{baseUrl}}/api/players/username/workflow_test_player
+
+### 3. Get the created player by ID (use ID from step 2 response)
+GET {{baseUrl}}/api/players/{{playerId1}}
+
+### 4. Get all players to verify it's in the list
+GET {{baseUrl}}/api/players
+
+###############################################
+# VERIFICATION QUERIES
+###############################################
+
+### Get all players (final verification)
+GET {{baseUrl}}/api/players
+
+### Get specific player stats
+GET {{baseUrl}}/api/players/{{playerId1}}
+
+### Search by username pattern (if implemented)
+GET {{baseUrl}}/api/players/username/player
+
+### Get current user profile
+GET {{baseUrl}}/api/players/me
+Authorization: Bearer {{login1.response.body.access_token}}

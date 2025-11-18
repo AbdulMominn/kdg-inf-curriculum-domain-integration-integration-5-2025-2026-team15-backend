@@ -1,0 +1,249 @@
+### Variables
+@baseUrl = http://localhost:8080
+@contentType = application/json
+@keycloakUrl = http://localhost:8180
+
+### Test Game IDs (will be populated after creation)
+@gameId1 = 960be61f-ecc7-420d-800a-f8ce2c3e0afa
+@achievementId1 = f3956bbf-ceb1-4db9-8aff-e0db3eb6fcf8
+
+### Admin credentials
+@clientId=backend-client
+@clientSecret=TkSpVhgC0xNtFnPzNjEA8IvQxiiCOGLK
+@adminUsername=admin
+@adminPassword=admin
+
+###############################################
+# AUTHENTICATION
+###############################################
+
+### Get Access Token for Admin
+# @name loginAdmin
+POST {{keycloakUrl}}/realms/banditgames/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+&client_id={{clientId}}
+&client_secret={{clientSecret}}
+&username={{adminUsername}}
+&password={{adminPassword}}
+
+###############################################
+# 1. CREATE GAME
+###############################################
+
+### Create a new game
+# @name createGame
+POST {{baseUrl}}/api/games
+Content-Type: {{contentType}}
+# Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+{
+  "name": "Chess Masters",
+  "description": "A classic strategy game of chess with modern features and online multiplayer support.",
+  "thumbnailUrl": "https://example.com/chess-thumbnail.jpg",
+  "genre": "STRATEGY",
+  "gameUrl": "https://games.example.com/chess",
+  "minPlayers": 2,
+  "maxPlayers": 2,
+  "estimatedPlayTime": 30
+}
+
+###############################################
+# 2. GET ALL GAMES
+###############################################
+
+### Get all games
+GET {{baseUrl}}/api/games
+
+###############################################
+# 3. GET GAME BY ID
+###############################################
+
+### Get game by ID (use ID from create response)
+GET {{baseUrl}}/api/games/{{createGame.response.body.gameId}}
+
+###############################################
+# 4. GET ACTIVE GAMES
+###############################################
+
+### Get all active games
+GET {{baseUrl}}/api/games/active
+
+###############################################
+# 5. GET GAMES BY GENRE
+###############################################
+
+### Get games by genre
+GET {{baseUrl}}/api/games/genre/STRATEGY
+
+###############################################
+# 6. UPDATE GAME
+###############################################
+
+### Update game details
+PUT {{baseUrl}}/api/games/{{createGame.response.body.gameId}}
+Content-Type: {{contentType}}
+# Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+{
+  "name": "Chess Masters Pro",
+  "description": "An enhanced version of the classic chess game with AI opponents and tournaments.",
+  "thumbnailUrl": "https://example.com/chess-pro-thumbnail.jpg",
+  "genre": "STRATEGY"
+}
+
+###############################################
+# 7. ADD ACHIEVEMENT TO GAME
+###############################################
+
+### Add achievement to game
+# @name addAchievement
+POST {{baseUrl}}/api/games/{{createGame.response.body.gameId}}/achievements
+Content-Type: {{contentType}}
+# Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+{
+  "achievementName": "First Victory",
+  "achievementDescription": "Win your first chess game",
+  "imageUrl": "https://example.com/achievements/first-victory.png",
+  "points": 10
+}
+
+### Add another achievement
+POST {{baseUrl}}/api/games/{{createGame.response.body.gameId}}/achievements
+Content-Type: {{contentType}}
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+{
+  "achievementName": "Checkmate Master",
+  "achievementDescription": "Achieve checkmate in under 20 moves",
+  "imageUrl": "https://example.com/achievements/checkmate-master.png",
+  "points": 50
+}
+
+###############################################
+# 8. DEACTIVATE GAME
+###############################################
+
+### Deactivate game
+PUT {{baseUrl}}/api/games/{{createGame.response.body.gameId}}/deactivate
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+### Verify game is deactivated
+GET {{baseUrl}}/api/games/{{createGame.response.body.gameId}}
+
+###############################################
+# 9. ACTIVATE GAME
+###############################################
+
+### Activate game
+PUT {{baseUrl}}/api/games/{{createGame.response.body.gameId}}/activate
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+### Verify game is active
+GET {{baseUrl}}/api/games/{{createGame.response.body.gameId}}
+
+###############################################
+# WORKFLOW TEST: Complete Game Lifecycle
+###############################################
+
+### 1. Create a complete game
+# @name workflowGame
+POST {{baseUrl}}/api/games
+Content-Type: {{contentType}}
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+{
+  "name": "Sudoku Challenge",
+  "description": "Test your logic skills with various difficulty levels of Sudoku puzzles.",
+  "thumbnailUrl": "https://example.com/sudoku-thumbnail.jpg",
+  "genre": "PUZZLE",
+  "gameUrl": "https://games.example.com/sudoku",
+  "minPlayers": 1,
+  "maxPlayers": 1,
+  "estimatedPlayTime": 15
+}
+
+### 2. Add achievements to the game
+POST {{baseUrl}}/api/games/{{workflowGame.response.body.gameId}}/achievements
+Content-Type: {{contentType}}
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+{
+  "achievementName": "Puzzle Solver",
+  "achievementDescription": "Complete your first Sudoku puzzle",
+  "imageUrl": "https://example.com/achievements/puzzle-solver.png",
+  "points": 5
+}
+
+### 3. Get the complete game with achievements
+GET {{baseUrl}}/api/games/{{workflowGame.response.body.gameId}}
+
+### 4. Update game details
+PUT {{baseUrl}}/api/games/{{workflowGame.response.body.gameId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+{
+  "name": "Sudoku Challenge Deluxe",
+  "description": "Enhanced Sudoku experience with daily challenges and leaderboards.",
+  "thumbnailUrl": "https://example.com/sudoku-deluxe-thumbnail.jpg",
+  "genre": "PUZZLE"
+}
+
+### 5. Verify all changes
+GET {{baseUrl}}/api/games/{{workflowGame.response.body.gameId}}
+
+###############################################
+# ADDITIONAL TEST GAMES
+###############################################
+
+### Create Action Game
+POST {{baseUrl}}/api/games
+Content-Type: {{contentType}}
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+{
+  "name": "Space Invaders Redux",
+  "description": "Classic arcade shooter reimagined for modern audiences.",
+  "thumbnailUrl": "https://example.com/space-invaders-thumbnail.jpg",
+  "genre": "ACTION",
+  "gameUrl": "https://games.example.com/space-invaders",
+  "minPlayers": 1,
+  "maxPlayers": 2,
+  "estimatedPlayTime": 20
+}
+
+### Create Card Game
+POST {{baseUrl}}/api/games
+Content-Type: {{contentType}}
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+{
+  "name": "Poker Night",
+  "description": "Texas Hold'em poker with friends and AI opponents.",
+  "thumbnailUrl": "https://example.com/poker-thumbnail.jpg",
+  "genre": "CARD",
+  "gameUrl": "https://games.example.com/poker",
+  "minPlayers": 2,
+  "maxPlayers": 8,
+  "estimatedPlayTime": 45
+}
+
+###############################################
+# VERIFICATION QUERIES
+###############################################
+
+### Get all games (final verification)
+GET {{baseUrl}}/api/games
+
+### Get only active games
+GET {{baseUrl}}/api/games/active
+
+### Get games by different genres
+GET {{baseUrl}}/api/games/genre/PUZZLE
+
+GET {{baseUrl}}/api/games/genre/ACTION
+
+GET {{baseUrl}}/api/games/genre/CARD
