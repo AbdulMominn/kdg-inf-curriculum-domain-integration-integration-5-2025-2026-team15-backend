@@ -1,0 +1,25 @@
+package com.banditgames.platform.players.domain;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+public class PlayerAchievementTest {
+
+    @Test
+    void unlockShouldCreateAchievementWithCorrectIds(){
+        PlayerId playerId = new PlayerId();
+        UUID gameId = UUID.randomUUID();
+        UUID achievementId = UUID.randomUUID();
+
+        PlayerAchievement achievement = PlayerAchievement.unlock(playerId, gameId, achievementId);
+
+        assertEquals(playerId, achievement.getPlayerId());
+        assertEquals(gameId, achievement.getGameId());
+        assertEquals(achievementId, achievement.getAchievementId());
+        assertNotNull(achievement.getUnlockedAt());
+    }
+}
