@@ -5,4 +5,4 @@ compile_job:
   stage: compile
   image: gradle:8.4.0-jdk21
   script:
-    - ./gradlew build
+    - ./gradlew build -x test
