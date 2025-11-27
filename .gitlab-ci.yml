@@ -1,0 +1,8 @@
+stages:
+  - compile
+
+compile_job:
+  stage: compile
+  image: gradle:8.4.0-jdk2
+  script:
+    - gradle build
