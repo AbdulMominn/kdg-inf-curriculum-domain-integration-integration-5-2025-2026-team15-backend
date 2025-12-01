@@ -10,7 +10,7 @@ compile_job:
   stage: compile
   image: $DEFAULT_IMAGE_NAME
   script:
-    - ./gradlew build -x test
+    - ./gradlew build
 
 test_job:
   stage: test
