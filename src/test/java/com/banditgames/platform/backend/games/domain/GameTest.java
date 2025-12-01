@@ -2,6 +2,7 @@ package com.banditgames.platform.backend.games.domain;
 
 import com.banditgames.platform.games.domain.*;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -10,7 +11,9 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 
+@SpringBootTest
 public class GameTest {
+
     @Test
     void updateDetailsShouldUpdateFieldsAndTimestamp() throws InterruptedException {
         GameId id = new GameId();

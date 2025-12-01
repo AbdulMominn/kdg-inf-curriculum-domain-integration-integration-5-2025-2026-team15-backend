@@ -2,10 +2,12 @@ package com.banditgames.platform.backend.games.domain;
 
 import com.banditgames.platform.games.domain.GameConfiguration;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 
+@SpringBootTest
 public class GameConfigurationTest {
 
     @Test

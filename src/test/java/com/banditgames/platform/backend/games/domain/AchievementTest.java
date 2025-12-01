@@ -3,10 +3,12 @@ package com.banditgames.platform.backend.games.domain;
 import com.banditgames.platform.games.domain.Achievement;
 import com.banditgames.platform.games.domain.AchievementId;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+@SpringBootTest
 public class AchievementTest {
     @Test
     void updateDetailsShouldUpdateAchievementDetails() {

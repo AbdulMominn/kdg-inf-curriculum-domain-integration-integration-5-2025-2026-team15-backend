@@ -2,9 +2,11 @@ package com.banditgames.platform.backend.players.domain;
 
 import com.banditgames.platform.players.domain.PlayerStats;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@SpringBootTest
 public class PlayerStatsTest {
     @Test
     void initialShouldCreateZeroStats() {
