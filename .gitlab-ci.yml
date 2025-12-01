@@ -2,6 +2,7 @@ stages:
   - compile
   - test
   - print_variables
+  - packaging
 
 variables:
   DEFAULT_IMAGE_NAME: gradle:8.4.0-jdk21
@@ -32,3 +33,20 @@ print_variables_job:
     - echo $CI_COMMIT_BRANCH
     - echo $CI_DEFAULT_BRANCH
     - echo $CI_PIPELINE_SOURCE
+
+packaging_job:
+  stage: packaging
+  image: $DEFAULT_IMAGE_NAME
+  services:
+    - name: docker:27-dind
+  variables:
+    DOCKER_HOST: "tcp://docker:2375"
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - ./gradlew bootJar
+    - ./gradlew bootBuildImage
+  artifacts:
+    paths:
+      - build/libs/*.jar
+
+
