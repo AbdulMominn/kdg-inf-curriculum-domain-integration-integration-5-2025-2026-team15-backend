@@ -1,8 +1,26 @@
 stages:
   - compile
+  - test
+  - print_variables
 
 compile_job:
   stage: compile
   image: gradle:8.4.0-jdk21
   script:
     - ./gradlew build -x test
+
+test_job:
+  stage: test
+  image: gradle:8.4.0-jdk21
+  artifacts:
+    reports:
+      junit:
+        -tagret/surefire-reports/TEST-*.xml
+  script: ./gradlew test
+
+print_variables_job:
+  stage: print_variables
+  script:
+    - echo $CI_COMMIT_BRANCH
+    - echo $CI_DEFAULT_BRANCH
+    - echo $CI_PIPELINE_SOURCE

@@ -1,5 +1,6 @@
-package com.banditgames.platform.games.core;
+package com.banditgames.platform.backend.games.core;
 
+import com.banditgames.platform.games.core.AddAchievementUseCaseImpl;
 import com.banditgames.platform.games.domain.*;
 import com.banditgames.platform.games.port.in.AddAchievementCommand;
 import com.banditgames.platform.games.port.in.AddAchievementUseCase;

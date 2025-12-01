@@ -1,5 +1,6 @@
-package com.banditgames.platform.games.domain;
+package com.banditgames.platform.backend.games.domain;
 
+import com.banditgames.platform.games.domain.*;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;

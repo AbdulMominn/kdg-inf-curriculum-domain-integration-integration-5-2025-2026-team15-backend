@@ -1,5 +1,6 @@
-package com.banditgames.platform.games.core;
+package com.banditgames.platform.backend.games.core;
 
+import com.banditgames.platform.games.core.UpdateGameUseCaseImpl;
 import com.banditgames.platform.games.domain.Game;
 import com.banditgames.platform.games.domain.GameId;
 import com.banditgames.platform.games.domain.Genre;

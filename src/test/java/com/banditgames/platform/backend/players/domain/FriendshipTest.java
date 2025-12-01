@@ -1,5 +1,7 @@
-package com.banditgames.platform.players.domain;
+package com.banditgames.platform.backend.players.domain;
 
+import com.banditgames.platform.players.domain.Friendship;
+import com.banditgames.platform.players.domain.FriendshipStatus;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;

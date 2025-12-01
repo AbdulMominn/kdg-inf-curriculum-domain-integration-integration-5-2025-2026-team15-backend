@@ -1,4 +1,4 @@
-package com.banditgames.platform.players.core;
+//package com.banditgames.platform.players.core;
 
 import com.banditgames.platform.players.domain.Player;
 import com.banditgames.platform.players.domain.PlayerId;
@@ -13,7 +13,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
-public class CreatePlayerUseCaseImplTest {
+//public class CreatePlayerUseCaseImplTest {
 //    @Test
 //    void createPlayerShouldThrowWhenUsernameAlreadyExists() {
 //        // Arrange
@@ -22,7 +22,7 @@ public class CreatePlayerUseCaseImplTest {
 //        SavePlayerPort savePlayerPort2 = mock(SavePlayerPort.class);
 //        List<SavePlayerPort> savePlayerPorts = List.of(savePlayerPort1, savePlayerPort2);
 //
-//        CreatePlayerUseCaseImpl useCase = new CreatePlayerUseCaseImplTest(loadPlayerPort, List.of(savePlayerPorts));
+//        CreatePlayerUseCaseImpl useCase = new CreatePlayerUseCaseImpl(loadPlayerPort, savePlayerPorts);
 //
 //        PlayerId playerId = PlayerId.of("11111111-1111-1111-1111-111111111111");
 //        CreatePlayerCommand command = new CreatePlayerCommand(
@@ -43,4 +43,4 @@ public class CreatePlayerUseCaseImplTest {
 //        verify(savePlayerPort1, never()).savePlayer(any(Player.class));
 //        verify(savePlayerPort2, never()).savePlayer(any(Player.class));
 //    }
-}
+//}

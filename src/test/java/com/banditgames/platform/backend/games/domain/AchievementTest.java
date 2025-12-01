@@ -1,5 +1,7 @@
-package com.banditgames.platform.games.domain;
+package com.banditgames.platform.backend.games.domain;
 
+import com.banditgames.platform.games.domain.Achievement;
+import com.banditgames.platform.games.domain.AchievementId;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

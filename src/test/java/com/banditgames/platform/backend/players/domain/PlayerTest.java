@@ -1,5 +1,9 @@
-package com.banditgames.platform.players.domain;
+package com.banditgames.platform.backend.players.domain;
 
+import com.banditgames.platform.players.domain.Player;
+import com.banditgames.platform.players.domain.PlayerId;
+import com.banditgames.platform.players.domain.PlayerSettings;
+import com.banditgames.platform.players.domain.PlayerStats;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -72,3 +76,4 @@ public class PlayerTest {
         assertNotSame(oldSettings, player.getSettings());
     }
 }
+

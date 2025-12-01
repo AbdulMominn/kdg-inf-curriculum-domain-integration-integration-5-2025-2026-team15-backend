@@ -1,5 +1,6 @@
-package com.banditgames.platform.players.domain;
+package com.banditgames.platform.backend.players.domain;
 
+import com.banditgames.platform.players.domain.PlayerStats;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
