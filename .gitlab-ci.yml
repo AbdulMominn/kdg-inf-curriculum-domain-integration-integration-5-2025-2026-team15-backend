@@ -10,7 +10,7 @@ compile_job:
   stage: compile
   image: $DEFAULT_IMAGE_NAME
   script:
-    - ./gradlew build
+    - ./gradlew build -x test
 
 test_job:
   stage: test
@@ -18,7 +18,7 @@ test_job:
   artifacts:
     reports:
       junit:
-        -tagret/surefire-reports/TEST-*.xml
+        - build/test-results/test/*.xml
   services:
     - name: docker:27-dind
   variables:

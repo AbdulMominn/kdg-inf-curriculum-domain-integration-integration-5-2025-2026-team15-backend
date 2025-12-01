@@ -9,7 +9,6 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest
 public class PlayerSettingsTest {
     @Test
     void defaultsShouldSetCorrectValues() {
