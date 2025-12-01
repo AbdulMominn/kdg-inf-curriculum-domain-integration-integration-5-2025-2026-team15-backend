@@ -6,8 +6,11 @@ import com.banditgames.platform.games.domain.Genre;
 public record UpdateGameCommand(
     GameId gameId,
     String name,
+    String author,
+    String rules,
     String description,
     String thumbnailUrl,
-    Genre genre
+    Genre genre,
+    int estimatedPlaytimeMinutes
 ) {
 }

@@ -41,3 +41,6 @@ out/
 infrastructure/idp_mysql_data
 infrastructure/postgresql
 infrastructure/rabbitmq
+
+# Http test environment variable files
+*.env.json

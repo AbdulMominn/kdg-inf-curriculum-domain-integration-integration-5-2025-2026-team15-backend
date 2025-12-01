@@ -17,8 +17,13 @@ public class GameDtoMapper {
         return new GameDto(
             game.getId().id().toString(),
             game.getName(),
+            game.getAuthor(),
+            game.getRules(),
             game.getDescription(),
             game.getThumbnailUrl(),
+            game.getImages(),
+            game.getTags(),
+            game.getEstimatedPlaytimeMinutes(),
             game.getGenre().name(),
             toAchievementDtos(game.getAchievements()),
             toConfigurationDto(game.getConfiguration()),

@@ -27,9 +27,12 @@ public class UpdateGameUseCaseImpl implements UpdateGameUseCase {
         
         game.updateDetails(
             command.name(),
+            command.author(),
+            command.rules(),
             command.description(),
             command.thumbnailUrl(),
-            command.genre()
+            command.genre(),
+            command.estimatedPlaytimeMinutes()
         );
         
         saveGamePort.saveGame(game);

@@ -1,8 +1,7 @@
 package com.banditgames.platform.players.adapter.in.dto;
 
 import java.time.Instant;
-import java.util.Set;
-import java.util.UUID;
+import java.util.List;
 
 public record PlayerDto(
     String id,
@@ -11,6 +10,8 @@ public record PlayerDto(
     String email,
     PlayerStatsDto stats,
     PlayerSettingsDto settings,
+    List<PlayerAchievementDto> achievements,
+    int totalAchievementPoints,
     Instant createdAt,
     Instant lastSeen
 ) {}

@@ -38,8 +38,13 @@ public class CreateGameUseCaseImpl implements CreateGameUseCase {
         Game game = new Game(
             new GameId(),
             command.name(),
+            command.author(),
+            command.rules(),
             command.description(),
             command.thumbnailUrl(),
+            command.images(),
+            command.tags(),
+            command.estimatedPlaytimeMinutes(),
             command.genre(),
             configuration
         );

@@ -1,17 +1,4 @@
-### Variables
-@baseUrl = http://localhost:8080
-@contentType = application/json
-@keycloakUrl = http://localhost:8180
-
-### Test Game IDs (will be populated after creation)
-@gameId1 = 960be61f-ecc7-420d-800a-f8ce2c3e0afa
-@achievementId1 = f3956bbf-ceb1-4db9-8aff-e0db3eb6fcf8
-
-### Admin credentials
-@clientId=backend-client
-@clientSecret=TkSpVhgC0xNtFnPzNjEA8IvQxiiCOGLK
-@adminUsername=admin
-@adminPassword=admin
+### Variables are defined in http-client.env.json
 
 ###############################################
 # AUTHENTICATION
@@ -22,11 +9,11 @@
 POST {{keycloakUrl}}/realms/banditgames/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
 
-grant_type=password
-&client_id={{clientId}}
-&client_secret={{clientSecret}}
-&username={{adminUsername}}
-&password={{adminPassword}}
+grant_type=password&client_id={{clientId}}&client_secret={{clientSecret}}&username={{adminUsername}}&password={{adminPassword}}
+
+> {%
+    client.global.set("admin_token", response.body.access_token);
+%}
 
 ###############################################
 # 1. CREATE GAME
@@ -35,8 +22,8 @@ grant_type=password
 ### Create a new game
 # @name createGame
 POST {{baseUrl}}/api/games
-Content-Type: {{contentType}}
-# Authorization: Bearer {{loginAdmin.response.body.access_token}}
+Content-Type: application/json
+#Authorization: Bearer {{admin_token}}
 
 {
   "name": "Chess Masters",
@@ -46,8 +33,13 @@ Content-Type: {{contentType}}
   "gameUrl": "https://games.example.com/chess",
   "minPlayers": 2,
   "maxPlayers": 2,
-  "estimatedPlayTime": 30
+  "estimatedPlayTime": 30,
+  "estimatedPlaytimeMinutes": 30
 }
+
+> {%
+    client.global.set("created_game_id", response.body.gameId);
+%}
 
 ###############################################
 # 2. GET ALL GAMES
@@ -61,7 +53,7 @@ GET {{baseUrl}}/api/games
 ###############################################
 
 ### Get game by ID (use ID from create response)
-GET {{baseUrl}}/api/games/{{createGame.response.body.gameId}}
+GET {{baseUrl}}/api/games/{{created_game_id}}
 
 ###############################################
 # 4. GET ACTIVE GAMES
@@ -82,9 +74,9 @@ GET {{baseUrl}}/api/games/genre/STRATEGY
 ###############################################
 
 ### Update game details
-PUT {{baseUrl}}/api/games/{{createGame.response.body.gameId}}
-Content-Type: {{contentType}}
-# Authorization: Bearer {{loginAdmin.response.body.access_token}}
+PUT {{baseUrl}}/api/games/{{created_game_id}}
+Content-Type: application/json
+Authorization: Bearer {{admin_token}}
 
 {
   "name": "Chess Masters Pro",
@@ -99,9 +91,9 @@ Content-Type: {{contentType}}
 
 ### Add achievement to game
 # @name addAchievement
-POST {{baseUrl}}/api/games/{{createGame.response.body.gameId}}/achievements
-Content-Type: {{contentType}}
-# Authorization: Bearer {{loginAdmin.response.body.access_token}}
+POST {{baseUrl}}/api/games/{{created_game_id}}/achievements
+Content-Type: application/json
+Authorization: Bearer {{admin_token}}
 
 {
   "achievementName": "First Victory",
@@ -110,10 +102,14 @@ Content-Type: {{contentType}}
   "points": 10
 }
 
+> {%
+    client.global.set("achievement_id", response.body.achievementId);
+%}
+
 ### Add another achievement
-POST {{baseUrl}}/api/games/{{createGame.response.body.gameId}}/achievements
-Content-Type: {{contentType}}
-Authorization: Bearer {{loginAdmin.response.body.access_token}}
+POST {{baseUrl}}/api/games/{{created_game_id}}/achievements
+Content-Type: application/json
+Authorization: Bearer {{admin_token}}
 
 {
   "achievementName": "Checkmate Master",
@@ -127,22 +123,22 @@ Authorization: Bearer {{loginAdmin.response.body.access_token}}
 ###############################################
 
 ### Deactivate game
-PUT {{baseUrl}}/api/games/{{createGame.response.body.gameId}}/deactivate
-Authorization: Bearer {{loginAdmin.response.body.access_token}}
+PUT {{baseUrl}}/api/games/{{created_game_id}}/deactivate
+Authorization: Bearer {{admin_token}}
 
 ### Verify game is deactivated
-GET {{baseUrl}}/api/games/{{createGame.response.body.gameId}}
+GET {{baseUrl}}/api/games/{{created_game_id}}
 
 ###############################################
 # 9. ACTIVATE GAME
 ###############################################
 
 ### Activate game
-PUT {{baseUrl}}/api/games/{{createGame.response.body.gameId}}/activate
-Authorization: Bearer {{loginAdmin.response.body.access_token}}
+PUT {{baseUrl}}/api/games/{{created_game_id}}/activate
+Authorization: Bearer {{admin_token}}
 
 ### Verify game is active
-GET {{baseUrl}}/api/games/{{createGame.response.body.gameId}}
+GET {{baseUrl}}/api/games/{{created_game_id}}
 
 ###############################################
 # WORKFLOW TEST: Complete Game Lifecycle
@@ -151,8 +147,8 @@ GET {{baseUrl}}/api/games/{{createGame.response.body.gameId}}
 ### 1. Create a complete game
 # @name workflowGame
 POST {{baseUrl}}/api/games
-Content-Type: {{contentType}}
-Authorization: Bearer {{loginAdmin.response.body.access_token}}
+Content-Type: application/json
+Authorization: Bearer {{admin_token}}
 
 {
   "name": "Sudoku Challenge",
@@ -165,10 +161,14 @@ Authorization: Bearer {{loginAdmin.response.body.access_token}}
   "estimatedPlayTime": 15
 }
 
+> {%
+    client.global.set("workflow_game_id", response.body.gameId);
+%}
+
 ### 2. Add achievements to the game
-POST {{baseUrl}}/api/games/{{workflowGame.response.body.gameId}}/achievements
-Content-Type: {{contentType}}
-Authorization: Bearer {{loginAdmin.response.body.access_token}}
+POST {{baseUrl}}/api/games/{{workflow_game_id}}/achievements
+Content-Type: application/json
+Authorization: Bearer {{admin_token}}
 
 {
   "achievementName": "Puzzle Solver",
@@ -178,12 +178,12 @@ Authorization: Bearer {{loginAdmin.response.body.access_token}}
 }
 
 ### 3. Get the complete game with achievements
-GET {{baseUrl}}/api/games/{{workflowGame.response.body.gameId}}
+GET {{baseUrl}}/api/games/{{workflow_game_id}}
 
 ### 4. Update game details
-PUT {{baseUrl}}/api/games/{{workflowGame.response.body.gameId}}
-Content-Type: {{contentType}}
-Authorization: Bearer {{loginAdmin.response.body.access_token}}
+PUT {{baseUrl}}/api/games/{{workflow_game_id}}
+Content-Type: application/json
+Authorization: Bearer {{admin_token}}
 
 {
   "name": "Sudoku Challenge Deluxe",
@@ -193,7 +193,7 @@ Authorization: Bearer {{loginAdmin.response.body.access_token}}
 }
 
 ### 5. Verify all changes
-GET {{baseUrl}}/api/games/{{workflowGame.response.body.gameId}}
+GET {{baseUrl}}/api/games/{{workflow_game_id}}
 
 ###############################################
 # ADDITIONAL TEST GAMES
@@ -201,8 +201,8 @@ GET {{baseUrl}}/api/games/{{workflowGame.response.body.gameId}}
 
 ### Create Action Game
 POST {{baseUrl}}/api/games
-Content-Type: {{contentType}}
-Authorization: Bearer {{loginAdmin.response.body.access_token}}
+Content-Type: application/json
+Authorization: Bearer {{admin_token}}
 
 {
   "name": "Space Invaders Redux",
@@ -217,8 +217,8 @@ Authorization: Bearer {{loginAdmin.response.body.access_token}}
 
 ### Create Card Game
 POST {{baseUrl}}/api/games
-Content-Type: {{contentType}}
-Authorization: Bearer {{loginAdmin.response.body.access_token}}
+Content-Type: application/json
+Authorization: Bearer {{admin_token}}
 
 {
   "name": "Poker Night",
@@ -244,6 +244,8 @@ GET {{baseUrl}}/api/games/active
 ### Get games by different genres
 GET {{baseUrl}}/api/games/genre/PUZZLE
 
+###
 GET {{baseUrl}}/api/games/genre/ACTION
 
+###
 GET {{baseUrl}}/api/games/genre/CARD

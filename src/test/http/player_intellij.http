@@ -1,21 +1,5 @@
-### Variables
-@baseUrl = http://localhost:8080
-@contentType = application/json
-@keycloakUrl = http://localhost:8180
-
-### Test Player IDs
-@playerId1 = d938c638-20bf-46c5-b196-0ca708688dc5
-@playerId2 = 
-@playerId3 = 
-
-### Usernames for testing
-@username1=player_one
-@username2=player_two
-@username3=player_three
-
-### Client Credentials
-@clientId=backend-client
-@clientSecret=TkSpVhgC0xNtFnPzNjEA8IvQxiiCOGLK
+### Variables are defined in http-client.env.json
+### Test Player IDs and other variables should be in environment file
 
 ###############################################
 # AUTHENTICATION
@@ -26,22 +10,22 @@
 POST {{keycloakUrl}}/realms/banditgames/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
 
-grant_type=password
-&client_id={{clientId}}
-&client_secret={{clientSecret}}
-&username={{username1}}
-&password=password123
+grant_type=password&client_id={{clientId}}&client_secret={{clientSecret}}&username={{username1}}&password=password123
+
+> {%
+    client.global.set("access_token_1", response.body.access_token);
+%}
 
 ### Get Access Token for Player 2
 # @name login2
 POST {{keycloakUrl}}/realms/banditgames/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
 
-grant_type=password
-&client_id={{clientId}}
-&client_secret={{clientSecret}}
-&username={{username2}}
-&password=password123
+grant_type=password&client_id={{clientId}}&client_secret={{clientSecret}}&username={{username2}}&password=password123
+
+> {%
+    client.global.set("access_token_2", response.body.access_token);
+%}
 
 ###############################################
 # 1. CREATE PLAYERS
@@ -49,8 +33,8 @@ grant_type=password
 
 ### Create Player 1
 POST {{baseUrl}}/api/players
-Content-Type: {{contentType}}
-Authorization: Bearer {{login1.response.body.access_token}}
+Content-Type: application/json
+Authorization: Bearer {{access_token_1}}
 
 {
   "username": "{{username1}}",
@@ -59,8 +43,8 @@ Authorization: Bearer {{login1.response.body.access_token}}
 
 ### Create Player 2
 POST {{baseUrl}}/api/players
-Content-Type: {{contentType}}
-Authorization: Bearer {{login2.response.body.access_token}}
+Content-Type: application/json
+Authorization: Bearer {{access_token_2}}
 
 {
   "username": "{{username2}}",
@@ -69,7 +53,7 @@ Authorization: Bearer {{login2.response.body.access_token}}
 
 ### Create Player 3
 POST {{baseUrl}}/api/players
-Content-Type: {{contentType}}
+Content-Type: application/json
 
 {
   "username": "{{username3}}",
@@ -103,7 +87,7 @@ GET {{baseUrl}}/api/players/username/{{username1}}
 
 ### Get current authenticated player
 GET {{baseUrl}}/api/players/me
-Authorization: Bearer {{login1.response.body.access_token}}
+Authorization: Bearer {{access_token_1}}
 
 ### Try to get current player without auth (should fail)
 GET {{baseUrl}}/api/players/me
@@ -114,7 +98,7 @@ GET {{baseUrl}}/api/players/me
 
 ### 1. Create a new player
 POST {{baseUrl}}/api/players
-Content-Type: {{contentType}}
+Content-Type: application/json
 
 {
   "username": "workflow_test_player",
@@ -124,7 +108,7 @@ Content-Type: {{contentType}}
 ### 2. Get the created player by username
 GET {{baseUrl}}/api/players/username/workflow_test_player
 
-### 3. Get the created player by ID (use ID from step 2 response)
+### 3. Get the created player by ID
 GET {{baseUrl}}/api/players/{{playerId1}}
 
 ### 4. Get all players to verify it's in the list
@@ -145,4 +129,4 @@ GET {{baseUrl}}/api/players/username/player
 
 ### Get current user profile
 GET {{baseUrl}}/api/players/me
-Authorization: Bearer {{login1.response.body.access_token}}
+Authorization: Bearer {{access_token_1}}
