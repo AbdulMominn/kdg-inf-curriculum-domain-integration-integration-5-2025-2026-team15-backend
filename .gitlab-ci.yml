@@ -59,4 +59,9 @@ include:
   - template: Jobs/Code-Quality.gitlab-ci.yml
   - template: Jobs/Container-Scanning.gitlab-ci.yml
 
-
+container_scanning:
+  stage: packaging
+  needs:
+    - packaging_job
+  variables:
+    CS_IMAGE: "$CI_REGISTRY_IMAGE:latest"
