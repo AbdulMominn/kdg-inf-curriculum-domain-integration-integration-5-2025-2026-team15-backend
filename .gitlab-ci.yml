@@ -46,6 +46,7 @@ packaging_job:
     DOCKER_HOST: "tcp://docker:2375"
     DOCKER_TLS_CERTDIR: ""
   script:
+    - apt-get update && apt-get install -y docker.io
     - ./gradlew bootBuildImage --imageName=$CI_REGISTRY_IMAGE:latest
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" "$CI_REGISTRY" --password-stdin
     - docker push $CI_REGISTRY_IMAGE:latest
