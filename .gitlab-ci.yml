@@ -56,7 +56,7 @@ packaging_job:
 
 include:
   - template: Jobs/SAST.gitlab-ci.yml
-  - template: Jobs/Dependency-Scanning.v2.gitlab-ci.yml
+  - template: Jobs/Code-Quality.gitlab-ci.yml
   - template: Jobs/Container-Scanning.gitlab-ci.yml
 
 
