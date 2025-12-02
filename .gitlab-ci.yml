@@ -54,4 +54,9 @@ packaging_job:
     paths:
       - build/libs/*.jar
 
+  include:
+    - template: Jobs/SAST.gitlab-ci.yml
+    - template: Jobs/Dependency-Scanning.v2.gitlab-ci.yml
+    - template: Jobs/Container-Scanning.gitlab-ci.yml
+
 
