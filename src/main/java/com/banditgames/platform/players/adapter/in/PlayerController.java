@@ -6,6 +6,7 @@ import com.banditgames.platform.players.adapter.in.request.CreatePlayerRequest;
 import com.banditgames.platform.players.adapter.in.response.PlayerIdResponse;
 import com.banditgames.platform.players.domain.Player;
 import com.banditgames.platform.players.domain.PlayerId;
+import com.banditgames.platform.players.domain.PlayerSettings;
 import com.banditgames.platform.players.port.in.CreatePlayerCommand;
 import com.banditgames.platform.players.port.in.CreatePlayerUseCase;
 import com.banditgames.platform.players.port.out.LoadPlayerPort;
@@ -37,23 +38,33 @@ public class PlayerController {
         this.playerDtoMapper = playerDtoMapper;
     }
 
-    @PostMapping
+    @PostMapping()
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<PlayerIdResponse> createPlayer(
             @Valid @RequestBody CreatePlayerRequest request,
             @AuthenticationPrincipal Jwt jwt) {
 
         String userId = jwt.getClaimAsString(StandardClaimNames.SUB);
+        String username = jwt.getClaimAsString(StandardClaimNames.PREFERRED_USERNAME);
+        String email = jwt.getClaimAsString(StandardClaimNames.EMAIL);
+
         CreatePlayerCommand command = new CreatePlayerCommand(
-            PlayerId.of(userId),
-            request.username(),
-            request.email()
+                PlayerId.of(userId),
+                username,
+                email,
+                request.displayName(),
+                new PlayerSettings(
+                        request.notificationSettings().notificationsEnabled(),
+                        request.notificationSettings().friendRequestsEnabled()
+                )
         );
-        
+
         PlayerId playerId = createPlayerUseCase.createPlayer(command);
 
         return ResponseEntity.status(HttpStatus.CREATED)
-            .body(new PlayerIdResponse(playerId.id().toString()));
+                .body(new PlayerIdResponse(playerId.id().toString()));
     }
+
 
     @GetMapping
     public ResponseEntity<List<PlayerDto>> getAllPlayers() {
@@ -88,4 +99,5 @@ public class PlayerController {
             .map(player -> ResponseEntity.ok(playerDtoMapper.toDto(player)))
             .orElse(ResponseEntity.notFound().build());
     }
+
 }

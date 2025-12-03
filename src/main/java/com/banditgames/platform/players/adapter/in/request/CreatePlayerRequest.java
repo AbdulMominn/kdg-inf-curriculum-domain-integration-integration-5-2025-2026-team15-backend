@@ -1,15 +1,17 @@
 package com.banditgames.platform.players.adapter.in.request;
 
+import com.banditgames.platform.players.adapter.in.dto.FirstLoginDto;
+import com.banditgames.platform.players.adapter.in.dto.PlayerSettingsDto;
+import com.banditgames.platform.players.domain.PlayerSettings;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record CreatePlayerRequest(
-    @NotBlank(message = "Username is required")
-    @Size(min = 3, max = 20, message = "Username must be between 3 and 20 characters")
-    String username,
-    
-    @NotBlank(message = "Email is required")
-    @Email(message = "Email must be valid")
-    String email
+
+        String displayName,
+        FirstLoginDto notificationSettings
+
+//        Difficulty difficultySettings
+
 ) {}

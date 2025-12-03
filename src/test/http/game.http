@@ -9,8 +9,8 @@
 
 ### Admin credentials
 @clientId=backend-client
-@clientSecret=TkSpVhgC0xNtFnPzNjEA8IvQxiiCOGLK
-@adminUsername=admin
+@clientSecret=trZvZ7e2nfZGos74uX7B3P0QrGKWuS1K
+@adminUsername=banditadmin
 @adminPassword=admin
 
 ###############################################
@@ -28,6 +28,10 @@ grant_type=password
 &username={{adminUsername}}
 &password={{adminPassword}}
 
+> {%
+    client.global.set("access_token", response.body.access_token);
+%}
+
 ###############################################
 # 1. CREATE GAME
 ###############################################
@@ -36,7 +40,7 @@ grant_type=password
 # @name createGame
 POST {{baseUrl}}/api/games
 Content-Type: {{contentType}}
-# Authorization: Bearer {{loginAdmin.response.body.access_token}}
+Authorization: Bearer {{access_token}}
 
 {
   "name": "Chess Masters",
@@ -55,6 +59,7 @@ Content-Type: {{contentType}}
 
 ### Get all games
 GET {{baseUrl}}/api/games
+Authorization: Bearer {{access_token}}
 
 ###############################################
 # 3. GET GAME BY ID
@@ -99,9 +104,9 @@ Content-Type: {{contentType}}
 
 ### Add achievement to game
 # @name addAchievement
-POST {{baseUrl}}/api/games/{{createGame.response.body.gameId}}/achievements
+POST {{baseUrl}}/api/games/2c53001e-ee79-451d-a9f6-c595cf324ac1/achievements
 Content-Type: {{contentType}}
-# Authorization: Bearer {{loginAdmin.response.body.access_token}}
+Authorization: Bearer {{access_token}}
 
 {
   "achievementName": "First Victory",
