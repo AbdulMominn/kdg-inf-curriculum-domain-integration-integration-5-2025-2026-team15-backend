@@ -8,15 +8,17 @@ import com.banditgames.platform.games.port.out.SaveGamePort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class UpdateGameUseCaseImpl implements UpdateGameUseCase {
     
     private final LoadGamePort loadGamePort;
-    private final SaveGamePort saveGamePort;
+    private final List<SaveGamePort> saveGamePorts;
     
-    public UpdateGameUseCaseImpl(LoadGamePort loadGamePort, SaveGamePort saveGamePort) {
+    public UpdateGameUseCaseImpl(LoadGamePort loadGamePort, List<SaveGamePort> saveGamePorts) {
         this.loadGamePort = loadGamePort;
-        this.saveGamePort = saveGamePort;
+        this.saveGamePorts = saveGamePorts;
     }
     
     @Override
@@ -35,6 +37,11 @@ public class UpdateGameUseCaseImpl implements UpdateGameUseCase {
             command.estimatedPlaytimeMinutes()
         );
         
-        saveGamePort.saveGame(game);
+        // Execute all ports (JPA persistence, event publishing, etc.)
+        // Ports have NO side effects on domain objects
+        saveGamePorts.forEach(port -> port.saveGame(game));
+        
+        // Commit events AFTER all ports have processed
+        game.commitEvents();
     }
 }

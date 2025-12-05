@@ -1,28 +1,16 @@
 package com.banditgames.platform.lobby.port.in;
 
-import com.banditgames.platform.lobby.domain.AiDifficulty;
-
-import java.util.UUID;
+import com.banditgames.platform.common.domain.SkillLevel;
+import com.banditgames.platform.games.domain.GameId;
+import com.banditgames.platform.players.domain.PlayerId;
 
 public record CreateLobbyCommand(
-    UUID hostPlayerId,
-    UUID gameId,
-    int maxPlayers,
+    PlayerId hostPlayerId,
+    String hostDisplayName,
+    GameId gameId,
     boolean isPublic,
     String password,
-    boolean allowSpectators,
-    boolean useAiOpponent,
-    AiDifficulty aiDifficulty
-) {
-    public static CreateLobbyCommand publicLobby(UUID hostPlayerId, UUID gameId, int maxPlayers) {
-        return new CreateLobbyCommand(hostPlayerId, gameId, maxPlayers, true, null, false, false, null);
-    }
-
-    public static CreateLobbyCommand privateLobby(UUID hostPlayerId, UUID gameId, int maxPlayers, String password) {
-        return new CreateLobbyCommand(hostPlayerId, gameId, maxPlayers, false, password, false, false, null);
-    }
-
-    public static CreateLobbyCommand withAi(UUID hostPlayerId, UUID gameId, AiDifficulty difficulty) {
-        return new CreateLobbyCommand(hostPlayerId, gameId, 2, false, null, false, true, difficulty);
-    }
-}
+    int maxPlayers,
+    boolean aiOpponentEnabled,
+    SkillLevel aiDifficulty
+) {}

@@ -1,5 +1,4 @@
 package com.banditgames.platform.players.domain;
-
 import java.util.UUID;
 
 public record PlayerAchievementId(UUID id) {

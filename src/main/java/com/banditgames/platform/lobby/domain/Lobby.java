@@ -1,215 +1,203 @@
 package com.banditgames.platform.lobby.domain;
 
-import com.banditgames.platform.lobby.domain.exceptions.LobbyFullException;
-import com.banditgames.platform.lobby.domain.exceptions.InvalidLobbyStateException;
-import com.banditgames.platform.lobby.domain.exceptions.PlayerAlreadyInLobbyException;
-import com.banditgames.platform.lobby.domain.exceptions.NotLobbyHostException;
+import com.banditgames.platform.games.domain.GameId;
+import com.banditgames.platform.lobby.domain.exceptions.*;
+import com.banditgames.platform.players.domain.PlayerId;
 import lombok.Getter;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Getter
 public class Lobby {
     private final LobbyId id;
-    private final UUID gameId;
-    private final UUID hostPlayerId;
-    private final List<LobbyParticipant> participants;
+    private final GameId gameId;
+    private final PlayerId hostPlayerId;
     private final LobbySettings settings;
-    private final int maxPlayers;
+    private final List<LobbyParticipant> participants;
+    private final Instant createdAt;
+    private final Instant expiresAt;
     private LobbyStatus status;
-    private String externalGameId;
-    private String externalGameUrl;
-    private Instant createdAt;
-    private Instant startedAt;
-    private Instant endedAt;
-    private UUID winningPlayerId;
-
-    private Lobby(LobbyId id, UUID gameId, UUID hostPlayerId, int maxPlayers, LobbySettings settings) {
+    
+    private Lobby(LobbyId id, GameId gameId, PlayerId hostPlayerId, LobbySettings settings,
+                  Instant createdAt, Instant expiresAt) {
         this.id = id;
         this.gameId = gameId;
         this.hostPlayerId = hostPlayerId;
-        this.maxPlayers = maxPlayers;
         this.settings = settings;
         this.participants = new ArrayList<>();
-        this.status = LobbyStatus.WAITING_FOR_PLAYERS;
-        this.createdAt = Instant.now();
-        
-        this.participants.add(LobbyParticipant.createHost(hostPlayerId));
+        this.createdAt = createdAt;
+        this.expiresAt = expiresAt;
+        this.status = LobbyStatus.WAITING;
     }
-
-    public Lobby(LobbyId id, UUID gameId, UUID hostPlayerId, int maxPlayers, 
-                 LobbySettings settings, List<LobbyParticipant> participants,
-                 LobbyStatus status, String externalGameId, String externalGameUrl,
-                 Instant createdAt, Instant startedAt, Instant endedAt, UUID winningPlayerId) {
+    
+    // Factory method for creating a new lobby
+    public static Lobby create(GameId gameId, PlayerId hostPlayerId, String hostDisplayName,
+                               LobbySettings settings, int expirationMinutes) {
+        LobbyId lobbyId = new LobbyId();
+        Instant now = Instant.now();
+        Instant expiresAt = now.plusSeconds(expirationMinutes * 60L);
+        
+        Lobby lobby = new Lobby(lobbyId, gameId, hostPlayerId, settings, now, expiresAt);
+        
+        // Host automatically joins as first participant
+        lobby.addParticipant(hostPlayerId, hostDisplayName, null);
+        
+        return lobby;
+    }
+    
+    // Reconstitution constructor for loading from persistence
+    public Lobby(LobbyId id, GameId gameId, PlayerId hostPlayerId, LobbySettings settings,
+                 List<LobbyParticipant> participants, LobbyStatus status,
+                 Instant createdAt, Instant expiresAt) {
         this.id = id;
         this.gameId = gameId;
         this.hostPlayerId = hostPlayerId;
-        this.maxPlayers = maxPlayers;
         this.settings = settings;
         this.participants = new ArrayList<>(participants);
         this.status = status;
-        this.externalGameId = externalGameId;
-        this.externalGameUrl = externalGameUrl;
         this.createdAt = createdAt;
-        this.startedAt = startedAt;
-        this.endedAt = endedAt;
-        this.winningPlayerId = winningPlayerId;
+        this.expiresAt = expiresAt;
     }
-
-    public static Lobby create(UUID gameId, UUID hostPlayerId, int maxPlayers, LobbySettings settings) {
-        return new Lobby(new LobbyId(), gameId, hostPlayerId, maxPlayers, settings);
-    }
-
-    public static Lobby createPublic(UUID gameId, UUID hostPlayerId, int maxPlayers) {
-        return new Lobby(new LobbyId(), gameId, hostPlayerId, maxPlayers, LobbySettings.publicLobby());
-    }
-
-    public static Lobby createPrivate(UUID gameId, UUID hostPlayerId, int maxPlayers, String password) {
-        return new Lobby(new LobbyId(), gameId, hostPlayerId, maxPlayers, LobbySettings.privateLobby(password));
-    }
-
-    public void addParticipant(UUID playerId, String displayName) {
-        validateCanJoin(playerId);
+    
+    public void addParticipant(PlayerId playerId, String displayName, String teamAssignment) {
+        validateLobbyState(LobbyStatus.WAITING, "Cannot join lobby that is not waiting");
         
-        String teamAssignment = assignTeam();
-        LobbyParticipant participant = LobbyParticipant.create(playerId, displayName, teamAssignment);
-        this.participants.add(participant);
-    }
-
-    public void removeParticipant(UUID playerId) {
-        if (status != LobbyStatus.WAITING_FOR_PLAYERS) {
-            throw new InvalidLobbyStateException(id.id(), "Cannot leave lobby that is not waiting for players");
-        }
-        
-        if (playerId.equals(hostPlayerId)) {
-            // If host leaves, cancel the lobby
-            this.status = LobbyStatus.CANCELED;
-            return;
-        }
-        
-        participants.removeIf(p -> p.getPlayerId().equals(playerId));
-    }
-
-    public void setParticipantReady(UUID playerId, boolean ready) {
-        if (status != LobbyStatus.WAITING_FOR_PLAYERS) {
-            throw new InvalidLobbyStateException(id.id(), "Cannot change ready status when lobby is not waiting");
-        }
-        
-        LobbyParticipant participant = findParticipant(playerId)
-            .orElseThrow(() -> new InvalidLobbyStateException(id.id(), "Player not in lobby: " + playerId));
-        
-        participant.setReady(ready);
-    }
-
-    public void startGame(UUID requestingPlayerId, String externalGameId, String externalGameUrl) {
-        validateCanStart(requestingPlayerId);
-        
-        this.externalGameId = externalGameId;
-        this.externalGameUrl = externalGameUrl;
-        this.status = LobbyStatus.IN_PROGRESS;
-        this.startedAt = Instant.now();
-    }
-
-    public void endGame(UUID winnerPlayerId, LobbyStatus endStatus) {
-        if (status != LobbyStatus.IN_PROGRESS) {
-            throw new InvalidLobbyStateException(id.id(), "Cannot end game that is not in progress");
-        }
-        
-        this.winningPlayerId = winnerPlayerId;
-        this.endedAt = Instant.now();
-        this.status = endStatus;
-    }
-
-    public void cancel() {
-        if (status == LobbyStatus.COMPLETED) {
-            throw new InvalidLobbyStateException(id.id(), "Cannot cancel completed lobby");
-        }
-        this.status = LobbyStatus.CANCELED;
-        this.endedAt = Instant.now();
-    }
-
-    public boolean isHost(UUID playerId) {
-        return hostPlayerId.equals(playerId);
-    }
-
-    public boolean hasPlayer(UUID playerId) {
-        return participants.stream().anyMatch(p -> p.getPlayerId().equals(playerId));
-    }
-
-    public boolean isFull() {
-        return participants.size() >= maxPlayers;
-    }
-
-    public boolean allPlayersReady() {
-        return participants.stream().allMatch(LobbyParticipant::isReady);
-    }
-
-    public boolean canStart() {
-        return status == LobbyStatus.WAITING_FOR_PLAYERS 
-            && participants.size() >= 2 
-            && allPlayersReady();
-    }
-
-    public int getCurrentPlayerCount() {
-        return participants.size();
-    }
-
-    public Optional<LobbyParticipant> findParticipant(UUID playerId) {
-        return participants.stream()
-            .filter(p -> p.getPlayerId().equals(playerId))
-            .findFirst();
-    }
-
-    public Optional<LobbyParticipant> getParticipantByTeam(String team) {
-        return participants.stream()
-            .filter(p -> team.equals(p.getTeamAssignment()))
-            .findFirst();
-    }
-
-    private void validateCanJoin(UUID playerId) {
-        if (status != LobbyStatus.WAITING_FOR_PLAYERS) {
-            throw new InvalidLobbyStateException(id.id(), "Lobby is not accepting players");
+        if (isParticipant(playerId)) {
+            throw new PlayerAlreadyInLobbyException(playerId.id());
         }
         
         if (isFull()) {
             throw new LobbyFullException(id.id());
         }
         
-        if (hasPlayer(playerId)) {
-            throw new PlayerAlreadyInLobbyException(playerId, id.id());
+        LobbyParticipant participant = new LobbyParticipant(playerId, displayName, teamAssignment);
+        participants.add(participant);
+        
+        updateReadyStatus();
+    }
+    
+    public void removeParticipant(PlayerId playerId) {
+        validateLobbyState(LobbyStatus.WAITING, "Cannot leave lobby that is not waiting");
+        
+        if (playerId.equals(hostPlayerId) && participants.size() > 1) {
+            // If host leaves and there are other players, promote first participant to host
+            throw new InvalidLobbyStateException("Host cannot leave lobby with other players. Cancel the lobby instead.");
+        }
+        
+        participants.removeIf(p -> p.getPlayerId().equals(playerId));
+        
+        if (participants.isEmpty()) {
+            cancel();
+        } else {
+            updateReadyStatus();
         }
     }
-
-    private void validateCanStart(UUID requestingPlayerId) {
-        if (!isHost(requestingPlayerId)) {
-            throw new NotLobbyHostException(requestingPlayerId, id.id());
+    
+    public void setPlayerReady(PlayerId playerId, boolean ready) {
+        validateLobbyState(LobbyStatus.WAITING, "Cannot change ready state when lobby is not waiting");
+        
+        LobbyParticipant participant = findParticipant(playerId)
+            .orElseThrow(() -> new PlayerNotInLobbyException(playerId.id()));
+        
+        participant.setReady(ready);
+        updateReadyStatus();
+    }
+    
+    public void togglePlayerReady(PlayerId playerId) {
+        validateLobbyState(LobbyStatus.WAITING, "Cannot change ready state when lobby is not waiting");
+        
+        LobbyParticipant participant = findParticipant(playerId)
+            .orElseThrow(() -> new PlayerNotInLobbyException(playerId.id()));
+        
+        participant.toggleReady();
+        updateReadyStatus();
+    }
+    
+    public void startGame(PlayerId requesterId) {
+        validateHost(requesterId);
+        
+        if (status != LobbyStatus.READY && status != LobbyStatus.WAITING) {
+            throw new LobbyNotReadyException("Lobby must be in READY or WAITING state to start");
         }
         
-        if (status != LobbyStatus.WAITING_FOR_PLAYERS) {
-            throw new InvalidLobbyStateException(id.id(), "Lobby is not in waiting state");
+        if (!areAllPlayersReady()) {
+            throw new LobbyNotReadyException("Not all players are ready");
         }
         
-        if (participants.size() < 2) {
-            throw new InvalidLobbyStateException(id.id(), "Not enough players to start");
+        if (participants.size() < 2 && !settings.isAiOpponentEnabled()) {
+            throw new LobbyNotReadyException("Not enough players to start game");
         }
         
-        if (!allPlayersReady()) {
-            throw new InvalidLobbyStateException(id.id(), "Not all players are ready");
+        this.status = LobbyStatus.STARTING;
+    }
+    
+    public void cancel() {
+        if (status == LobbyStatus.STARTING) {
+            throw new InvalidLobbyStateException("Cannot cancel lobby that is already starting");
+        }
+        this.status = LobbyStatus.CANCELLED;
+    }
+    
+    public void expire() {
+        if (status == LobbyStatus.WAITING || status == LobbyStatus.READY) {
+            this.status = LobbyStatus.EXPIRED;
         }
     }
-
-    private String assignTeam() {
-        // For 2 player games like chess: first player is WHITE, second is BLACK
-        if (maxPlayers == 2) {
-            boolean whiteAssigned = participants.stream()
-                .anyMatch(p -> "WHITE".equals(p.getTeamAssignment()));
-            return whiteAssigned ? "BLACK" : "WHITE";
+    
+    public boolean isExpired() {
+        return Instant.now().isAfter(expiresAt) || status == LobbyStatus.EXPIRED;
+    }
+    
+    public boolean isFull() {
+        return participants.size() >= settings.getMaxPlayers();
+    }
+    
+    public boolean isParticipant(PlayerId playerId) {
+        return participants.stream()
+            .anyMatch(p -> p.getPlayerId().equals(playerId));
+    }
+    
+    public boolean isHost(PlayerId playerId) {
+        return hostPlayerId.equals(playerId);
+    }
+    
+    public boolean areAllPlayersReady() {
+        if (participants.isEmpty()) {
+            return false;
         }
-        // For other games, just assign by order
-        return "TEAM_" + (participants.size() + 1);
+        return participants.stream().allMatch(LobbyParticipant::isReady);
+    }
+    
+    public int getCurrentPlayerCount() {
+        return participants.size();
+    }
+    
+    private void updateReadyStatus() {
+        if (areAllPlayersReady() && getCurrentPlayerCount() >= 2) {
+            this.status = LobbyStatus.READY;
+        } else if (this.status == LobbyStatus.READY) {
+            this.status = LobbyStatus.WAITING;
+        }
+    }
+    
+    private Optional<LobbyParticipant> findParticipant(PlayerId playerId) {
+        return participants.stream()
+            .filter(p -> p.getPlayerId().equals(playerId))
+            .findFirst();
+    }
+    
+    private void validateLobbyState(LobbyStatus expectedStatus, String message) {
+        if (this.status != expectedStatus) {
+            throw new InvalidLobbyStateException(message + ". Current status: " + this.status);
+        }
+    }
+    
+    private void validateHost(PlayerId requesterId) {
+        if (!isHost(requesterId)) {
+            throw new NotLobbyHostException(requesterId.id(), id.id());
+        }
     }
 }

@@ -1,5 +1,4 @@
 package com.banditgames.platform.players.domain;
-
 import lombok.Getter;
 
 import java.time.Instant;

@@ -1,6 +1,6 @@
 package com.banditgames.platform.players.adapter.out;
 
-import com.banditgames.platform.players.domain.SkillLevel;
+import com.banditgames.platform.common.domain.SkillLevel;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

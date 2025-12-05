@@ -1,7 +1,8 @@
 package com.banditgames.platform.lobby.port.in;
 
-import java.util.UUID;
+import com.banditgames.platform.lobby.domain.LobbyId;
+import com.banditgames.platform.players.domain.PlayerId;
 
 public interface LeaveLobbyUseCase {
-    void leaveLobby(UUID lobbyId, UUID playerId);
+    void leaveLobby(LeaveLobbyCommand command);
 }

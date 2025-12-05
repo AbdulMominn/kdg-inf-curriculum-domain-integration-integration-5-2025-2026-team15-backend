@@ -10,8 +10,4 @@ public record LobbyId(UUID id) {
     public static LobbyId of(String id) {
         return new LobbyId(UUID.fromString(id));
     }
-    
-    public static LobbyId of(UUID id) {
-        return new LobbyId(id);
-    }
 }

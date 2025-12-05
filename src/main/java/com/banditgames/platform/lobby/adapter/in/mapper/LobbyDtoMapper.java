@@ -1,86 +1,67 @@
 package com.banditgames.platform.lobby.adapter.in.mapper;
 
-import com.banditgames.platform.lobby.adapter.in.dto.*;
+import com.banditgames.platform.lobby.adapter.in.dto.LobbyDto;
+import com.banditgames.platform.lobby.adapter.in.dto.LobbyParticipantDto;
 import com.banditgames.platform.lobby.domain.Lobby;
+import com.banditgames.platform.lobby.domain.GameMetadata;
 import com.banditgames.platform.lobby.domain.LobbyParticipant;
-import com.banditgames.platform.lobby.domain.MatchmakingRequest;
+import com.banditgames.platform.lobby.port.out.LoadGameMetadataPort;
 import org.springframework.stereotype.Component;
 
-import java.time.Duration;
-import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
 public class LobbyDtoMapper {
-
+    
+    private final LoadGameMetadataPort loadGameMetadataPort;
+    
+    public LobbyDtoMapper(LoadGameMetadataPort loadGameMetadataPort) {
+        this.loadGameMetadataPort = loadGameMetadataPort;
+    }
+    
     public LobbyDto toDto(Lobby lobby) {
+        GameMetadata gameMetadata = loadGameMetadataPort.loadGameMetadata(lobby.getGameId())
+            .orElse(null);
+        
         return new LobbyDto(
             lobby.getId().id().toString(),
-            lobby.getGameId().toString(),
-            lobby.getHostPlayerId().toString(),
-            lobby.getMaxPlayers(),
-            lobby.getCurrentPlayerCount(),
+            lobby.getGameId().id().toString(),
+            gameMetadata != null ? gameMetadata.getGameName() : "Unknown Game",
+            lobby.getHostPlayerId().id().toString(),
             lobby.getStatus().name(),
             lobby.getSettings().isPublic(),
-            lobby.getSettings().requiresPassword(),
-            lobby.getSettings().isAllowSpectators(),
-            lobby.getSettings().isUseAiOpponent(),
+            lobby.getSettings().getMaxPlayers(),
+            lobby.getCurrentPlayerCount(),
+            lobby.getSettings().isAiOpponentEnabled(),
             lobby.getSettings().getAiDifficulty() != null 
                 ? lobby.getSettings().getAiDifficulty().name() 
                 : null,
-            lobby.getExternalGameId(),
-            lobby.getExternalGameUrl(),
-            lobby.getParticipants().stream()
-                .map(this::toDto)
-                .collect(Collectors.toList()),
+            toParticipantDtos(lobby.getParticipants()),
             lobby.getCreatedAt(),
-            lobby.getStartedAt(),
-            lobby.getEndedAt(),
-            lobby.getWinningPlayerId() != null 
-                ? lobby.getWinningPlayerId().toString() 
-                : null,
-            lobby.canStart()
+            lobby.getExpiresAt()
         );
     }
-
-    public LobbyParticipantDto toDto(LobbyParticipant participant) {
-        return new LobbyParticipantDto(
-            participant.getId().toString(),
-            participant.getPlayerId().toString(),
-            participant.getDisplayName(),
-            participant.getTeamAssignment(),
-            participant.isHost(),
-            participant.isReady(),
-            participant.getResult() != null ? participant.getResult().name() : null,
-            participant.getJoinedAt()
-        );
-    }
-
-    public LobbyListDto toListDto(List<Lobby> lobbies) {
-        List<LobbyDto> lobbyDtos = lobbies.stream()
+    
+    public List<LobbyDto> toDtos(List<Lobby> lobbies) {
+        return lobbies.stream()
             .map(this::toDto)
             .collect(Collectors.toList());
-        return new LobbyListDto(lobbyDtos, lobbyDtos.size());
     }
-
-    public MatchmakingStatusDto toDto(MatchmakingRequest request) {
-        long secondsRemaining = Duration.between(Instant.now(), request.getExpiresAt()).getSeconds();
-        if (secondsRemaining < 0) {
-            secondsRemaining = 0;
-        }
-        
-        return new MatchmakingStatusDto(
-            request.getId().toString(),
-            request.getGameId().toString(),
-            request.getStatus().name(),
-            request.getPreferredSkillLevel().name(),
-            request.getMatchedLobbyId() != null 
-                ? request.getMatchedLobbyId().toString() 
-                : null,
-            request.getCreatedAt(),
-            request.getExpiresAt(),
-            secondsRemaining
+    
+    private List<LobbyParticipantDto> toParticipantDtos(List<LobbyParticipant> participants) {
+        return participants.stream()
+            .map(this::toParticipantDto)
+            .collect(Collectors.toList());
+    }
+    
+    private LobbyParticipantDto toParticipantDto(LobbyParticipant participant) {
+        return new LobbyParticipantDto(
+            participant.getPlayerId().id().toString(),
+            participant.getDisplayName(),
+            participant.isReady(),
+            participant.getTeamAssignment(),
+            participant.getJoinedAt()
         );
     }
 }

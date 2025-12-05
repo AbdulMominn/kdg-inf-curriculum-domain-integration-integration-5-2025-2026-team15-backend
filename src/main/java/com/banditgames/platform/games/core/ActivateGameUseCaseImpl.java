@@ -8,15 +8,17 @@ import com.banditgames.platform.games.port.out.SaveGamePort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class ActivateGameUseCaseImpl implements ActivateGameUseCase {
     
     private final LoadGamePort loadGamePort;
-    private final SaveGamePort saveGamePort;
+    private final List<SaveGamePort> saveGamePorts;
     
-    public ActivateGameUseCaseImpl(LoadGamePort loadGamePort, SaveGamePort saveGamePort) {
+    public ActivateGameUseCaseImpl(LoadGamePort loadGamePort, List<SaveGamePort> saveGamePorts) {
         this.loadGamePort = loadGamePort;
-        this.saveGamePort = saveGamePort;
+        this.saveGamePorts = saveGamePorts;
     }
     
     @Override
@@ -26,7 +28,12 @@ public class ActivateGameUseCaseImpl implements ActivateGameUseCase {
             .orElseThrow(() -> new IllegalArgumentException("Game not found"));
         
         game.activate();
-        saveGamePort.saveGame(game);
+        
+        // Execute all ports (JPA persistence, event publishing, etc.)
+        saveGamePorts.forEach(port -> port.saveGame(game));
+        
+        // Commit events AFTER all ports have processed
+        game.commitEvents();
     }
     
     @Override
@@ -36,6 +43,11 @@ public class ActivateGameUseCaseImpl implements ActivateGameUseCase {
             .orElseThrow(() -> new IllegalArgumentException("Game not found"));
         
         game.deactivate();
-        saveGamePort.saveGame(game);
+        
+        // Execute all ports (JPA persistence, event publishing, etc.)
+        saveGamePorts.forEach(port -> port.saveGame(game));
+        
+        // Commit events AFTER all ports have processed
+        game.commitEvents();
     }
 }

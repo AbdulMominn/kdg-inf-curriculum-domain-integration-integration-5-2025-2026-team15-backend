@@ -1,5 +1,8 @@
 package com.banditgames.platform.games.domain;
 
+import com.banditgames.platform.common.events.DomainEvent;
+import com.banditgames.platform.common.events.GameRegisteredEvent;
+import com.banditgames.platform.common.events.GameUpdatedEvent;
 import lombok.Getter;
 
 import java.time.Instant;
@@ -25,6 +28,8 @@ public class Game {
     private boolean active;
     private Instant createdAt;
     private Instant updatedAt;
+    
+    private final List<DomainEvent> uncommittedEvents = new ArrayList<>();
 
     public Game(GameId id, String name, String author, String rules, String description, 
                 String thumbnailUrl, List<String> images, Set<String> tags, 
@@ -44,6 +49,15 @@ public class Game {
         this.active = true;
         this.createdAt = Instant.now();
         this.updatedAt = Instant.now();
+        
+        // Emit GameRegisteredEvent
+        this.uncommittedEvents.add(new GameRegisteredEvent(
+            id.id(),
+            name,
+            configuration.getGameUrl(),
+            configuration.getMinPlayers(),
+            configuration.getMaxPlayers()
+        ));
     }
 
     public Game(GameId id, String name, String author, String rules, String description, 
@@ -80,6 +94,16 @@ public class Game {
         this.genre = genre;
         this.estimatedPlaytimeMinutes = estimatedPlaytimeMinutes;
         this.updatedAt = Instant.now();
+        
+        // Emit GameUpdatedEvent
+        this.uncommittedEvents.add(new GameUpdatedEvent(
+            id.id(),
+            name,
+            configuration.getGameUrl(),
+            configuration.getMinPlayers(),
+            configuration.getMaxPlayers(),
+            active
+        ));
     }
 
     public void addImage(String imageUrl) {
@@ -122,21 +146,59 @@ public class Game {
     public void updateConfiguration(GameConfiguration configuration) {
         this.configuration = configuration;
         this.updatedAt = Instant.now();
+        
+        // Emit GameUpdatedEvent
+        this.uncommittedEvents.add(new GameUpdatedEvent(
+            id.id(),
+            name,
+            configuration.getGameUrl(),
+            configuration.getMinPlayers(),
+            configuration.getMaxPlayers(),
+            active
+        ));
     }
 
     public void activate() {
         this.active = true;
         this.updatedAt = Instant.now();
+        
+        // Emit GameUpdatedEvent
+        this.uncommittedEvents.add(new GameUpdatedEvent(
+            id.id(),
+            name,
+            configuration.getGameUrl(),
+            configuration.getMinPlayers(),
+            configuration.getMaxPlayers(),
+            true
+        ));
     }
 
     public void deactivate() {
         this.active = false;
         this.updatedAt = Instant.now();
+        
+        // Emit GameUpdatedEvent
+        this.uncommittedEvents.add(new GameUpdatedEvent(
+            id.id(),
+            name,
+            configuration.getGameUrl(),
+            configuration.getMinPlayers(),
+            configuration.getMaxPlayers(),
+            false
+        ));
     }
 
     public int getTotalAchievementPoints() {
         return achievements.stream()
             .mapToInt(Achievement::getPoints)
             .sum();
+    }
+    
+    public List<DomainEvent> getUncommittedEvents() {
+        return new ArrayList<>(uncommittedEvents);
+    }
+    
+    public void commitEvents() {
+        uncommittedEvents.clear();
     }
 }

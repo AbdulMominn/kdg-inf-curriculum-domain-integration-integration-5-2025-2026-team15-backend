@@ -1,183 +1,137 @@
 package com.banditgames.platform.lobby.adapter.in;
 
+import com.banditgames.platform.common.domain.SkillLevel;
+import com.banditgames.platform.games.domain.GameId;
 import com.banditgames.platform.lobby.adapter.in.dto.LobbyDto;
-import com.banditgames.platform.lobby.adapter.in.dto.LobbyListDto;
 import com.banditgames.platform.lobby.adapter.in.mapper.LobbyDtoMapper;
 import com.banditgames.platform.lobby.adapter.in.request.CreateLobbyRequest;
 import com.banditgames.platform.lobby.adapter.in.request.JoinLobbyRequest;
-import com.banditgames.platform.lobby.adapter.in.request.SetReadyRequest;
-import com.banditgames.platform.lobby.adapter.in.response.GameStartedResponse;
 import com.banditgames.platform.lobby.adapter.in.response.LobbyIdResponse;
 import com.banditgames.platform.lobby.domain.Lobby;
 import com.banditgames.platform.lobby.domain.LobbyId;
-import com.banditgames.platform.lobby.domain.exceptions.LobbyNotFoundException;
 import com.banditgames.platform.lobby.port.in.*;
-import jakarta.validation.Valid;
+import com.banditgames.platform.players.domain.PlayerId;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.oidc.StandardClaimNames;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/lobbies")
 public class LobbyController {
-
+    
     private final CreateLobbyUseCase createLobbyUseCase;
-    private final GetLobbyUseCase getLobbyUseCase;
     private final JoinLobbyUseCase joinLobbyUseCase;
     private final LeaveLobbyUseCase leaveLobbyUseCase;
-    private final SetPlayerReadyUseCase setPlayerReadyUseCase;
-    private final StartGameUseCase startGameUseCase;
-    private final InviteToLobbyUseCase inviteToLobbyUseCase;
-    private final LobbyDtoMapper mapper;
-
+    private final ToggleReadyUseCase toggleReadyUseCase;
+    private final GetLobbyUseCase getLobbyUseCase;
+    private final LobbyDtoMapper lobbyDtoMapper;
+    
     public LobbyController(CreateLobbyUseCase createLobbyUseCase,
-                           GetLobbyUseCase getLobbyUseCase,
-                           JoinLobbyUseCase joinLobbyUseCase,
-                           LeaveLobbyUseCase leaveLobbyUseCase,
-                           SetPlayerReadyUseCase setPlayerReadyUseCase,
-                           StartGameUseCase startGameUseCase,
-                           InviteToLobbyUseCase inviteToLobbyUseCase,
-                           LobbyDtoMapper mapper) {
+                          JoinLobbyUseCase joinLobbyUseCase,
+                          LeaveLobbyUseCase leaveLobbyUseCase,
+                          ToggleReadyUseCase toggleReadyUseCase,
+                          GetLobbyUseCase getLobbyUseCase,
+                          LobbyDtoMapper lobbyDtoMapper) {
         this.createLobbyUseCase = createLobbyUseCase;
-        this.getLobbyUseCase = getLobbyUseCase;
         this.joinLobbyUseCase = joinLobbyUseCase;
         this.leaveLobbyUseCase = leaveLobbyUseCase;
-        this.setPlayerReadyUseCase = setPlayerReadyUseCase;
-        this.startGameUseCase = startGameUseCase;
-        this.inviteToLobbyUseCase = inviteToLobbyUseCase;
-        this.mapper = mapper;
+        this.toggleReadyUseCase = toggleReadyUseCase;
+        this.getLobbyUseCase = getLobbyUseCase;
+        this.lobbyDtoMapper = lobbyDtoMapper;
     }
-
+    
     @PostMapping
     public ResponseEntity<LobbyIdResponse> createLobby(
-            @Valid @RequestBody CreateLobbyRequest request,
+            @RequestBody CreateLobbyRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        UUID playerId = UUID.fromString(jwt.getSubject());
+        
+        String userId = jwt.getClaimAsString(StandardClaimNames.SUB);
+        String displayName = jwt.getClaimAsString(StandardClaimNames.PREFERRED_USERNAME);
+        
+        PlayerId playerId = PlayerId.of(userId);
         
         CreateLobbyCommand command = new CreateLobbyCommand(
             playerId,
-            request.gameId(),
-            request.maxPlayers(),
+            displayName,
+            new GameId(UUID.fromString(request.gameId())),
             request.isPublic(),
             request.password(),
-            request.allowSpectators(),
-            request.useAiOpponent(),
-            request.aiDifficulty()
+            request.maxPlayers(),
+            request.aiOpponentEnabled(),
+            request.aiDifficulty() != null ? SkillLevel.valueOf(request.aiDifficulty()) : null
         );
         
         LobbyId lobbyId = createLobbyUseCase.createLobby(command);
+        
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(new LobbyIdResponse(lobbyId.id().toString()));
     }
-
+    
     @GetMapping("/{lobbyId}")
-    public ResponseEntity<LobbyDto> getLobby(@PathVariable UUID lobbyId) {
-        Lobby lobby = getLobbyUseCase.getLobby(lobbyId)
-            .orElseThrow(() -> new LobbyNotFoundException(lobbyId));
-        return ResponseEntity.ok(mapper.toDto(lobby));
+    public ResponseEntity<LobbyDto> getLobby(@PathVariable String lobbyId) {
+        Lobby lobby = getLobbyUseCase.getLobby(LobbyId.of(lobbyId));
+        return ResponseEntity.ok(lobbyDtoMapper.toDto(lobby));
     }
-
-    @GetMapping("/game/{gameId}")
-    public ResponseEntity<LobbyListDto> getPublicLobbiesForGame(@PathVariable UUID gameId) {
-        List<Lobby> lobbies = getLobbyUseCase.getPublicLobbiesForGame(gameId);
-        return ResponseEntity.ok(mapper.toListDto(lobbies));
-    }
-
-    @GetMapping("/my-lobby")
-    public ResponseEntity<LobbyDto> getMyCurrentLobby(@AuthenticationPrincipal Jwt jwt) {
-        UUID playerId = UUID.fromString(jwt.getSubject());
-        Lobby lobby = getLobbyUseCase.getPlayerCurrentLobby(playerId)
-            .orElseThrow(() -> new LobbyNotFoundException(null));
-        return ResponseEntity.ok(mapper.toDto(lobby));
-    }
-
-    @GetMapping("/history")
-    public ResponseEntity<LobbyListDto> getMyLobbyHistory(@AuthenticationPrincipal Jwt jwt) {
-        UUID playerId = UUID.fromString(jwt.getSubject());
-        List<Lobby> lobbies = getLobbyUseCase.getPlayerLobbyHistory(playerId);
-        return ResponseEntity.ok(mapper.toListDto(lobbies));
-    }
-
+    
     @PostMapping("/{lobbyId}/join")
     public ResponseEntity<Void> joinLobby(
-            @PathVariable UUID lobbyId,
+            @PathVariable String lobbyId,
             @RequestBody(required = false) JoinLobbyRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        UUID playerId = UUID.fromString(jwt.getSubject());
-        String displayName = jwt.getClaimAsString("preferred_username");
+        
+        String userId = jwt.getClaimAsString(StandardClaimNames.SUB);
+        String displayName = jwt.getClaimAsString(StandardClaimNames.PREFERRED_USERNAME);
+        
+        PlayerId playerId = PlayerId.of(userId);
         
         JoinLobbyCommand command = new JoinLobbyCommand(
-            lobbyId,
+            LobbyId.of(lobbyId),
             playerId,
             displayName,
-            request != null ? request.password() : null
-        );
-        
+            request != null ? request.password() : null);
         joinLobbyUseCase.joinLobby(command);
+        
         return ResponseEntity.ok().build();
     }
-
+    
     @PostMapping("/{lobbyId}/leave")
     public ResponseEntity<Void> leaveLobby(
-            @PathVariable UUID lobbyId,
+            @PathVariable String lobbyId,
             @AuthenticationPrincipal Jwt jwt) {
-        UUID playerId = UUID.fromString(jwt.getSubject());
-        leaveLobbyUseCase.leaveLobby(lobbyId, playerId);
+        
+        String userId = jwt.getClaimAsString(StandardClaimNames.SUB);
+        PlayerId playerId = PlayerId.of(userId);
+        
+        LeaveLobbyCommand command = new LeaveLobbyCommand(
+            LobbyId.of(lobbyId),
+            playerId
+        );
+        
+        leaveLobbyUseCase.leaveLobby(command);
+        
         return ResponseEntity.ok().build();
     }
-
+    
     @PostMapping("/{lobbyId}/ready")
-    public ResponseEntity<Void> setReady(
-            @PathVariable UUID lobbyId,
-            @Valid @RequestBody SetReadyRequest request,
+    public ResponseEntity<Void> toggleReady(
+            @PathVariable String lobbyId,
             @AuthenticationPrincipal Jwt jwt) {
-        UUID playerId = UUID.fromString(jwt.getSubject());
         
-        SetPlayerReadyCommand command = new SetPlayerReadyCommand(
-            lobbyId,
-            playerId,
-            request.ready()
+        String userId = jwt.getClaimAsString(StandardClaimNames.SUB);
+        PlayerId playerId = PlayerId.of(userId);
+        
+        ToggleReadyCommand command = new ToggleReadyCommand(
+            LobbyId.of(lobbyId),
+            playerId
         );
         
-        setPlayerReadyUseCase.setPlayerReady(command);
-        return ResponseEntity.ok().build();
-    }
-
-    @PostMapping("/{lobbyId}/start")
-    public ResponseEntity<GameStartedResponse> startGame(
-            @PathVariable UUID lobbyId,
-            @AuthenticationPrincipal Jwt jwt) {
-        UUID playerId = UUID.fromString(jwt.getSubject());
+        toggleReadyUseCase.toggleReady(command);
         
-        StartGameCommand command = new StartGameCommand(lobbyId, playerId);
-        StartGameResult result = startGameUseCase.startGame(command);
-        
-        return ResponseEntity.ok(new GameStartedResponse(
-            result.lobbyId().toString(),
-            result.externalGameId(),
-            result.gameUrl()
-        ));
-    }
-
-    @PostMapping("/{lobbyId}/invite/{invitedPlayerId}")
-    public ResponseEntity<Void> invitePlayer(
-            @PathVariable UUID lobbyId,
-            @PathVariable UUID invitedPlayerId,
-            @AuthenticationPrincipal Jwt jwt) {
-        UUID invitingPlayerId = UUID.fromString(jwt.getSubject());
-        
-        InviteToLobbyCommand command = new InviteToLobbyCommand(
-            lobbyId,
-            invitingPlayerId,
-            invitedPlayerId
-        );
-        
-        inviteToLobbyUseCase.inviteToLobby(command);
         return ResponseEntity.ok().build();
     }
 }

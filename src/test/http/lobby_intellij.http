@@ -1,0 +1,274 @@
+### Variables are defined in http-client.env.json
+### Test lobby and game IDs should be stored in environment file
+
+###############################################
+# AUTHENTICATION
+###############################################
+
+### Get Access Token for Player 1 (Host)
+# @name loginPlayer1
+POST {{keycloakUrl}}/realms/banditgames/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id={{clientId}}&client_secret={{clientSecret}}&username={{username1}}&password=password123
+
+> {%
+    client.global.set("access_token_1", response.body.access_token);
+%}
+
+### Get Access Token for Player 2
+# @name loginPlayer2
+POST {{keycloakUrl}}/realms/banditgames/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id={{clientId}}&client_secret={{clientSecret}}&username={{username2}}&password=password123
+
+> {%
+    client.global.set("access_token_2", response.body.access_token);
+%}
+
+### Get Access Token for Player 3
+# @name loginPlayer3
+POST {{keycloakUrl}}/realms/banditgames/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id={{clientId}}&client_secret={{clientSecret}}&username={{username3}}&password=password123
+
+> {%
+    client.global.set("access_token_3", response.body.access_token);
+%}
+
+###############################################
+# 1. CREATE PUBLIC LOBBY
+###############################################
+
+### Create a public lobby for Chess
+# @name createPublicLobby
+POST {{baseUrl}}/api/lobbies
+Content-Type: application/json
+Authorization: Bearer {{access_token_1}}
+
+{
+  "gameId": "{{chess_game_id}}",
+  "isPublic": true,
+  "password": null,
+  "maxPlayers": 2,
+  "aiOpponentEnabled": false,
+  "aiDifficulty": null
+}
+
+> {%
+    client.global.set("public_lobby_id", response.body.lobbyId);
+%}
+
+###############################################
+# 2. CREATE PRIVATE LOBBY
+###############################################
+
+### Create a private lobby with password
+# @name createPrivateLobby
+POST {{baseUrl}}/api/lobbies
+Content-Type: application/json
+Authorization: Bearer {{access_token_2}}
+
+{
+  "gameId": "{{chess_game_id}}",
+  "isPublic": false,
+  "password": "secret123",
+  "maxPlayers": 2,
+  "aiOpponentEnabled": false,
+  "aiDifficulty": null
+}
+
+> {%
+    client.global.set("private_lobby_id", response.body.lobbyId);
+%}
+
+###############################################
+# 3. CREATE LOBBY WITH AI OPPONENT
+###############################################
+
+### Create a lobby with AI opponent
+# @name createAiLobby
+POST {{baseUrl}}/api/lobbies
+Content-Type: application/json
+Authorization: Bearer {{access_token_1}}
+
+{
+  "gameId": "{{chess_game_id}}",
+  "isPublic": true,
+  "password": null,
+  "maxPlayers": 1,
+  "aiOpponentEnabled": true,
+  "aiDifficulty": "INTERMEDIATE"
+}
+
+> {%
+    client.global.set("ai_lobby_id", response.body.lobbyId);
+%}
+
+###############################################
+# 4. GET LOBBY BY ID
+###############################################
+
+### Get lobby details
+GET {{baseUrl}}/api/lobbies/{{public_lobby_id}}
+
+###############################################
+# 5. JOIN PUBLIC LOBBY
+###############################################
+
+### Player 2 joins the public lobby
+POST {{baseUrl}}/api/lobbies/{{public_lobby_id}}/join
+Content-Type: application/json
+Authorization: Bearer {{access_token_2}}
+
+###############################################
+# 6. JOIN PRIVATE LOBBY (With Password)
+###############################################
+
+### Player 1 joins private lobby with correct password
+POST {{baseUrl}}/api/lobbies/{{private_lobby_id}}/join
+Content-Type: application/json
+Authorization: Bearer {{access_token_1}}
+
+{
+  "password": "secret123"
+}
+
+###############################################
+# 7. JOIN PRIVATE LOBBY (Wrong Password - Should Fail)
+###############################################
+
+### Player 3 tries to join with wrong password
+POST {{baseUrl}}/api/lobbies/{{private_lobby_id}}/join
+Content-Type: application/json
+Authorization: Bearer {{access_token_3}}
+
+{
+  "password": "wrongpassword"
+}
+
+###############################################
+# 8. TOGGLE READY STATUS
+###############################################
+
+### Player 1 marks ready in public lobby
+POST {{baseUrl}}/api/lobbies/{{public_lobby_id}}/ready
+Authorization: Bearer {{access_token_1}}
+
+### Player 2 marks ready in public lobby
+POST {{baseUrl}}/api/lobbies/{{public_lobby_id}}/ready
+Authorization: Bearer {{access_token_2}}
+
+### Player 1 toggles ready again (unready)
+POST {{baseUrl}}/api/lobbies/{{public_lobby_id}}/ready
+Authorization: Bearer {{access_token_1}}
+
+### Player 1 marks ready again
+POST {{baseUrl}}/api/lobbies/{{public_lobby_id}}/ready
+Authorization: Bearer {{access_token_1}}
+
+###############################################
+# 9. CHECK LOBBY STATUS AFTER READY
+###############################################
+
+### Get lobby to see all players ready
+GET {{baseUrl}}/api/lobbies/{{public_lobby_id}}
+
+###############################################
+# 10. LEAVE LOBBY
+###############################################
+
+### Player 2 leaves the public lobby
+POST {{baseUrl}}/api/lobbies/{{public_lobby_id}}/leave
+Authorization: Bearer {{access_token_2}}
+
+### Check lobby after player left
+GET {{baseUrl}}/api/lobbies/{{public_lobby_id}}
+
+###############################################
+# 11. FULL LOBBY FLOW
+###############################################
+
+### Create a new lobby for full flow test
+# @name createFlowLobby
+POST {{baseUrl}}/api/lobbies
+Content-Type: application/json
+Authorization: Bearer {{access_token_1}}
+
+{
+  "gameId": "{{chess_game_id}}",
+  "isPublic": true,
+  "password": null,
+  "maxPlayers": 2,
+  "aiOpponentEnabled": false,
+  "aiDifficulty": null
+}
+
+> {%
+    client.global.set("flow_lobby_id", response.body.lobbyId);
+%}
+
+### Player 2 joins
+POST {{baseUrl}}/api/lobbies/{{flow_lobby_id}}/join
+Authorization: Bearer {{access_token_2}}
+
+### Both players mark ready
+POST {{baseUrl}}/api/lobbies/{{flow_lobby_id}}/ready
+Authorization: Bearer {{access_token_1}}
+
+POST {{baseUrl}}/api/lobbies/{{flow_lobby_id}}/ready
+Authorization: Bearer {{access_token_2}}
+
+### Check final lobby state (should be READY)
+GET {{baseUrl}}/api/lobbies/{{flow_lobby_id}}
+
+###############################################
+# 12. ERROR SCENARIOS
+###############################################
+
+### Try to join non-existent lobby
+POST {{baseUrl}}/api/lobbies/00000000-0000-0000-0000-000000000000/join
+Authorization: Bearer {{access_token_1}}
+
+### Try to get non-existent lobby
+GET {{baseUrl}}/api/lobbies/00000000-0000-0000-0000-000000000000
+
+### Try to create lobby with invalid game ID
+POST {{baseUrl}}/api/lobbies
+Content-Type: application/json
+Authorization: Bearer {{access_token_1}}
+
+{
+  "gameId": "00000000-0000-0000-0000-000000000000",
+  "isPublic": true,
+  "password": null,
+  "maxPlayers": 2,
+  "aiOpponentEnabled": false,
+  "aiDifficulty": null
+}
+
+### Try to join lobby that is full
+# First create a 1-player max lobby
+# @name createFullLobby
+POST {{baseUrl}}/api/lobbies
+Content-Type: application/json
+Authorization: Bearer {{access_token_1}}
+
+{
+  "gameId": "{{chess_game_id}}",
+  "isPublic": true,
+  "password": null,
+  "maxPlayers": 1,
+  "aiOpponentEnabled": false,
+  "aiDifficulty": null
+}
+
+> {%
+    client.global.set("full_lobby_id", response.body.lobbyId);
+%}
+
+### Try to join the full lobby (should fail)
+POST {{baseUrl}}/api/lobbies/{{full_lobby_id}}/join
+Authorization: Bearer {{access_token_2}}

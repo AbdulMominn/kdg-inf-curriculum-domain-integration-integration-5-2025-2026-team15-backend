@@ -6,11 +6,9 @@ import java.util.UUID;
 public record AchievementAcquiredEvent(
     UUID gameId,
     UUID playerId,
-    UUID achievementId,
-    String achievementName,
+    String playerName,
+    String achievementType,
     String achievementDescription,
-    String achievementImageUrl,
-    int points,
+    String messageType,
     Instant timestamp
-) {
-}
+) {}

@@ -1,17 +1,9 @@
 package com.banditgames.platform.lobby.domain;
 
 public enum LobbyStatus {
-    WAITING_FOR_PLAYERS,
-    STARTING,
-    IN_PROGRESS,
-    COMPLETED,
-    CANCELED;
-
-    public boolean isActive() {
-        return this == WAITING_FOR_PLAYERS || this == STARTING || this == IN_PROGRESS;
-    }
-
-    public boolean isTerminal() {
-        return this == COMPLETED || this == CANCELED;
-    }
+    WAITING,      // Open for players to join
+    READY,        // All players ready, can start game
+    STARTING,     // Host initiated start, transitioning to game
+    CANCELLED,    // Lobby was cancelled by host or system
+    EXPIRED       // Lobby timed out without starting
 }

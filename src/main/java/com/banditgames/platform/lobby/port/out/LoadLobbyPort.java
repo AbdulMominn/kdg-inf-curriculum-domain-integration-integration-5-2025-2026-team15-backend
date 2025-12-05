@@ -1,27 +1,15 @@
 package com.banditgames.platform.lobby.port.out;
 
+import com.banditgames.platform.games.domain.GameId;
 import com.banditgames.platform.lobby.domain.Lobby;
 import com.banditgames.platform.lobby.domain.LobbyId;
-import com.banditgames.platform.lobby.domain.LobbyStatus;
+import com.banditgames.platform.players.domain.PlayerId;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 public interface LoadLobbyPort {
     Optional<Lobby> loadLobby(LobbyId lobbyId);
-    
-    Optional<Lobby> loadLobbyByExternalGameId(String externalGameId);
-    
-    List<Lobby> loadLobbiesByGame(UUID gameId);
-    
-    List<Lobby> loadPublicLobbiesByGame(UUID gameId);
-    
-    List<Lobby> loadLobbiesByStatus(LobbyStatus status);
-    
-    Optional<Lobby> loadPlayerActiveLobby(UUID playerId);
-    
-    List<Lobby> loadPlayerLobbyHistory(UUID playerId);
-    
-    boolean isPlayerInAnyActiveLobby(UUID playerId);
+    Optional<Lobby> loadLobbyByPlayer(PlayerId playerId);
+    List<Lobby> loadPublicLobbiesByGame(GameId gameId);
 }

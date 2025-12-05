@@ -10,15 +10,17 @@ import com.banditgames.platform.games.port.out.SaveGamePort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class AddAchievementUseCaseImpl implements AddAchievementUseCase {
     
     private final LoadGamePort loadGamePort;
-    private final SaveGamePort saveGamePort;
+    private final List<SaveGamePort> saveGamePorts;
     
-    public AddAchievementUseCaseImpl(LoadGamePort loadGamePort, SaveGamePort saveGamePort) {
+    public AddAchievementUseCaseImpl(LoadGamePort loadGamePort, List<SaveGamePort> saveGamePorts) {
         this.loadGamePort = loadGamePort;
-        this.saveGamePort = saveGamePort;
+        this.saveGamePorts = saveGamePorts;
     }
     
     @Override
@@ -35,7 +37,12 @@ public class AddAchievementUseCaseImpl implements AddAchievementUseCase {
         );
         
         game.addAchievement(achievement);
-        saveGamePort.saveGame(game);
+        
+        // Execute all ports (JPA persistence, event publishing, etc.)
+        saveGamePorts.forEach(port -> port.saveGame(game));
+        
+        // Commit events AFTER all ports have processed
+        game.commitEvents();
         
         return achievement.getId();
     }
