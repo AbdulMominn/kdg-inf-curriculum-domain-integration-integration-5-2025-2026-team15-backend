@@ -9,16 +9,6 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Event listener for game events published by the Game context.
- * This adapter listens to Spring application events and builds a local
- * read model (projection) of game metadata for the Lobby context.
- * 
- * This follows event sourcing principles:
- * - Events are stored in an event store
- * - Current state is rebuilt from events
- * - No direct dependency on Game context
- */
 @Component
 public class GameEventListener {
     

@@ -10,7 +10,7 @@ public class LobbyParticipant {
     private final PlayerId playerId;
     private final String displayName;
     private final Instant joinedAt;
-    private final String teamAssignment; // e.g., "WHITE", "BLACK" for chess
+    private final String teamAssignment;
     private boolean isReady;
     
     public LobbyParticipant(PlayerId playerId, String displayName, String teamAssignment) {

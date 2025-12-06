@@ -9,6 +9,5 @@ public record CreatePlayerCommand(
     String email,
     String displayName,
     PlayerSettings settings
-//    Difficulty difficulty
 ) {
 }

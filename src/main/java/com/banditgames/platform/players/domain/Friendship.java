@@ -66,4 +66,14 @@ public class Friendship {
     public boolean involvesPlayer(UUID playerId) {
         return requesterId.equals(playerId) || recipientId.equals(playerId);
     }
+    
+    public static Friendship fromPersistence(UUID id, UUID requesterId, UUID recipientId, 
+                                            FriendshipStatus status, Instant createdAt, Instant respondedAt) {
+        Friendship friendship = new Friendship(requesterId, recipientId);
+        friendship.id = id;
+        friendship.status = status;
+        friendship.createdAt = createdAt;
+        friendship.respondedAt = respondedAt;
+        return friendship;
+    }
 }
