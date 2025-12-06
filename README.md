@@ -37,17 +37,82 @@ The project follows hexagonal architecture with two main bounded contexts so far
 
 ### 1. Start Infrastructure
 
-Start PostgreSQL, Keycloak, and RabbitMQ using Docker Compose:
+The infrastructure uses Docker Compose with a modular structure. All compose files are located in the `infrastructure/` directory.
+
+#### Infrastructure Structure
+
+```
+infrastructure/
+├── compose.yaml                          # Main compose file (includes all modules)
+├── .env                                  # Environment configuration
+├── platform-backend/
+│   └── compose.yaml                      # Backend services (PostgreSQL, RabbitMQ)
+├── platform-idp/
+│   └── compose.yaml                      # Identity Provider (Keycloak, MySQL)
+├── platform-frontend/
+│   └── compose.yaml                      # Frontend services
+└── games/
+    ├── chessgame/
+    │   └── compose.yaml                  # Chess game services
+    └── tictactoe/
+        └── compose.yaml                  # Tic-tac-toe game services
+```
+
+
+#### Docker Compose Profiles
+
+The infrastructure uses Docker Compose profiles to control which services are started:
+
+- **`all`** - Starts all platform services (PostgreSQL, RabbitMQ, Keycloak) and all game services
+- **`banditgames`** - Starts only platform services (PostgreSQL, RabbitMQ, Keycloak)
+- **`keycloak`** - Starts only Keycloak and its MySQL database
+- **`chessgame`** - Starts chess game services (frontend, backend, PostgreSQL)
+
+Configure which profiles to use in `infrastructure/.env`:
+
+All environment variables for all services are centralized in the main .env file
+
+```bash
+COMPOSE_PROFILES="all"  # or "banditgames,chessgame"
+```
+
+#### Starting Services
 
 ```bash
 cd infrastructure
+
+# Start all services (as configured in .env)
 docker compose up -d
+
+# Start specific profile without editing the env
+docker compose --profile banditgames up -d
+
 ```
 
-Services will be available at:
-- PostgreSQL: `localhost:5443`
-- Keycloak: `http://localhost:8180`
-- RabbitMQ Management: `http://localhost:15672`
+#### Platform Services
+
+When started, the following platform services will be available:
+
+- **PostgreSQL** (Bandit Games): `localhost:5443`
+  - Username: `user`
+  - Password: `password`
+  - Database: `postgres`
+
+- **RabbitMQ**: `localhost:5672` (AMQP), `localhost:15672` (Management UI)
+  - Username: `user`
+  - Password: `password`
+
+- **Keycloak**: `http://localhost:8180`
+  - Admin username: `admin`
+  - Admin password: `admin`
+
+#### Game Services (when chessgame profile is active)
+
+- **Chess Game Frontend**: `http://localhost:3333`
+- **Chess Game Backend**: `http://localhost:8080`
+- **Chess Game PostgreSQL**: `localhost:5444`
+
+## We run the platform backend on port 8091 and the chessgame backend on port 8080 because the chessgame frontend expects it to be on localhost:8080  
 
 ### 2. Configure Keycloak
 
