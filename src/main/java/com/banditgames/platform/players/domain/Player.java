@@ -32,6 +32,17 @@ public class Player {
         this.lastSeen = Instant.now();
     }
 
+    public Player(PlayerId id, String username, String displayName, String email, PlayerSettings settings) {
+        this.id = id;
+        this.username = username;
+        this.displayName = displayName;
+        this.email = email;
+        this.settings = settings;
+        this.stats = PlayerStats.initial();
+        this.lastSeen = Instant.now();
+        this.createdAt = Instant.now();
+    }
+
     public Player(PlayerId id, String username, String email, String displayName,
                   PlayerStats stats, PlayerSettings settings, List<PlayerAchievement> achievements,
                   Instant createdAt, Instant lastSeen) {

@@ -47,6 +47,7 @@ Content-Type: application/json
 
 ### Get all games
 GET {{baseUrl}}/api/games
+Authorization: Bearer {{access_token}}
 
 ###############################################
 # 3. GET GAME BY ID

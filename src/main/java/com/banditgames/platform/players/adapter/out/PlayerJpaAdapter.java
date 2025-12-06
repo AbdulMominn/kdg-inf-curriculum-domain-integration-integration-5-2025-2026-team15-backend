@@ -1,5 +1,6 @@
 package com.banditgames.platform.players.adapter.out;
 
+import com.banditgames.platform.common.domain.SkillLevel;
 import com.banditgames.platform.players.domain.*;
 import com.banditgames.platform.players.port.out.LoadPlayerAchievementPort;
 import com.banditgames.platform.players.port.out.LoadPlayerPort;
@@ -67,10 +68,9 @@ public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
         );
         
         PlayerSettings settings = new PlayerSettings(
-            entity.getPreferredSkillLevel(),
+            SkillLevel.BEGINNER,
             entity.isNotificationsEnabled(),
-            entity.isFriendRequestsEnabled(),
-            new HashSet<>(entity.getFavoriteGames())
+            entity.isFriendRequestsEnabled(), entity.getFavoriteGames() != null ? new HashSet<>(entity.getFavoriteGames()) : new HashSet<>()
         );
         
         List<PlayerAchievement> achievements = loadPlayerAchievementPort.loadPlayerAchievements(playerId);
@@ -98,12 +98,19 @@ public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
         entity.setWins(player.getStats().getWins());
         entity.setLosses(player.getStats().getLosses());
         entity.setDraws(player.getStats().getDraws());
-        
-        entity.setPreferredSkillLevel(player.getSettings().getPreferredSkillLevel());
+
+        entity.setPreferredSkillLevel(
+                player.getSettings().getPreferredSkillLevel() != null
+                        ? player.getSettings().getPreferredSkillLevel()
+                        : SkillLevel.BEGINNER
+        );
         entity.setNotificationsEnabled(player.getSettings().isNotificationsEnabled());
         entity.setFriendRequestsEnabled(player.getSettings().isFriendRequestsEnabled());
-        entity.setFavoriteGames(new HashSet<>(player.getSettings().getFavoriteGames()));
-        
+        entity.setFavoriteGames(
+                player.getSettings().getFavoriteGames() != null
+                        ? new HashSet<>(player.getSettings().getFavoriteGames())
+                        : new HashSet<>()
+        );
         entity.setCreatedAt(player.getCreatedAt());
         entity.setLastSeen(player.getLastSeen());
     }

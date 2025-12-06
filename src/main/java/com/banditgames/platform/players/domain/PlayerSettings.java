@@ -24,6 +24,11 @@ public class PlayerSettings {
         );
     }
 
+    public PlayerSettings(boolean notificationsEnabled, boolean friendRequestsEnabled) {
+        this.notificationsEnabled = notificationsEnabled;
+        this.friendRequestsEnabled = friendRequestsEnabled;
+    }
+
     public PlayerSettings withPreferredSkillLevel(SkillLevel skillLevel) {
         return new PlayerSettings(skillLevel, notificationsEnabled, friendRequestsEnabled, favoriteGames);
     }
