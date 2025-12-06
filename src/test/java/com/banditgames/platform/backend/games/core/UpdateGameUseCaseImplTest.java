@@ -10,6 +10,7 @@ import com.banditgames.platform.games.port.out.SaveGamePort;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -22,9 +23,9 @@ public class UpdateGameUseCaseImplTest {
     void updateGameShouldThrowWhenGameNotFound() {
         LoadGamePort loadGamePort = mock(LoadGamePort.class);
         SaveGamePort saveGamePort = mock(SaveGamePort.class);
-        UpdateGameUseCaseImpl useCase = new UpdateGameUseCaseImpl(loadGamePort, saveGamePort);
+        UpdateGameUseCaseImpl useCase = new UpdateGameUseCaseImpl(loadGamePort, List.of(saveGamePort));
         GameId id = GameId.of("00000000-0000-0000-0000-000000000000");
-        UpdateGameCommand command = new UpdateGameCommand(id, "name", "desc", "thumb", Genre.ACTION);
+        UpdateGameCommand command = new UpdateGameCommand(id, "name", "author", "rules", "desc", "thumb", Genre.ACTION, 30);
 
         when(loadGamePort.loadGame(id)).thenReturn(Optional.empty());
 
@@ -37,7 +38,7 @@ public class UpdateGameUseCaseImplTest {
     void updateGameShouldUpdateAndSaveWhenGameExists() {
         LoadGamePort loadGamePort = mock(LoadGamePort.class);
         SaveGamePort saveGamePort = mock(SaveGamePort.class);
-        UpdateGameUseCaseImpl useCase = new UpdateGameUseCaseImpl(loadGamePort, saveGamePort);
+        UpdateGameUseCaseImpl useCase = new UpdateGameUseCaseImpl(loadGamePort, List.of(saveGamePort));
 
         GameId gameId = GameId.of("11111111-1111-1111-1111-111111111111");
         Game game = mock(Game.class);
@@ -45,9 +46,12 @@ public class UpdateGameUseCaseImplTest {
         UpdateGameCommand command = new UpdateGameCommand(
                 gameId,
                 "New name",
+                "New author",
+                "New rules",
                 "New description",
                 "new-thumb.png",
-                Genre.ACTION
+                Genre.ACTION,
+                45
         );
 
         when(loadGamePort.loadGame(gameId))
@@ -57,9 +61,12 @@ public class UpdateGameUseCaseImplTest {
 
         verify(game).updateDetails(
                 command.name(),
+                command.author(),
+                command.rules(),
                 command.description(),
                 command.thumbnailUrl(),
-                command.genre()
+                command.genre(),
+                command.estimatedPlaytimeMinutes()
         );
 
         verify(saveGamePort).saveGame(game);

@@ -1,5 +1,4 @@
 package com.banditgames.platform.players.domain;
-
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 

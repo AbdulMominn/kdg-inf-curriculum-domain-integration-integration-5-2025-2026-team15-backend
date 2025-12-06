@@ -16,13 +16,15 @@ public class PlayerAchievementTest {
     void unlockShouldCreateAchievementWithCorrectIds(){
         PlayerId playerId = new PlayerId();
         UUID gameId = UUID.randomUUID();
-        UUID achievementId = UUID.randomUUID();
+        String achievementType = "FIRST_WIN";
+        String achievementDescription = "Won your first game";
 
-        PlayerAchievement achievement = PlayerAchievement.unlock(playerId, gameId, achievementId);
+        PlayerAchievement achievement = PlayerAchievement.unlock(playerId, gameId, achievementType, achievementDescription);
 
         assertEquals(playerId, achievement.getPlayerId());
         assertEquals(gameId, achievement.getGameId());
-        assertEquals(achievementId, achievement.getAchievementId());
+        assertEquals(achievementType, achievement.getAchievementType());
+        assertEquals(achievementDescription, achievement.getAchievementDescription());
         assertNotNull(achievement.getUnlockedAt());
     }
 }

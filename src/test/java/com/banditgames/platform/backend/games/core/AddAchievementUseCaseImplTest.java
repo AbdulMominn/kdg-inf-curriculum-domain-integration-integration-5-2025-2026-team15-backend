@@ -10,7 +10,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -21,9 +23,9 @@ public class AddAchievementUseCaseImplTest{
      void addAchievementShouldDelegateToLoadGameAndSaveGamePortsAndShouldReturnCorrectId() {
         LoadGamePort loadGamePort = mock(LoadGamePort.class);
         SaveGamePort saveGamePort = mock(SaveGamePort.class);
-        AddAchievementUseCaseImpl useCase = new AddAchievementUseCaseImpl(loadGamePort, saveGamePort);
+        AddAchievementUseCaseImpl useCase = new AddAchievementUseCaseImpl(loadGamePort, List.of(saveGamePort));
         GameId gameId = GameId.of("b423117f-6210-47fb-9553-8c651630c8c9");
-        Game game = new Game(gameId, "name", "description", "picture.url", Genre.ACTION, new GameConfiguration("url", 1, 4, 30));
+        Game game = new Game(gameId, "name", "author", "rules", "description", "picture.url", List.of(), Set.of(), 30, Genre.ACTION, new GameConfiguration("url", 1, 4, 30, "INDEXED"));
         AddAchievementCommand command = new AddAchievementCommand(gameId,"name", "description", "picture.url", 5);
 
         when(loadGamePort.loadGame(gameId)).thenReturn(Optional.of(game));
@@ -42,7 +44,7 @@ public class AddAchievementUseCaseImplTest{
      void addAchievementShouldThrowWhenGameNotFound() {
         LoadGamePort loadGamePort = mock(LoadGamePort.class);
         SaveGamePort saveGamePort = mock(SaveGamePort.class);
-        AddAchievementUseCaseImpl useCase = new AddAchievementUseCaseImpl(loadGamePort, saveGamePort);
+        AddAchievementUseCaseImpl useCase = new AddAchievementUseCaseImpl(loadGamePort, List.of(saveGamePort));
         AddAchievementCommand command = new AddAchievementCommand(new GameId(),"name", "description", "picture.url", 5);
         assertThrows(IllegalArgumentException.class, () -> useCase.addAchievement(command)
         );

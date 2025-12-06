@@ -7,7 +7,9 @@ import lombok.Setter;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -22,10 +24,28 @@ public class GameJpaEntity {
     @Column(nullable = false, unique = true)
     private String name;
     
+    private String author;
+    
+    @Column(columnDefinition = "TEXT")
+    private String rules;
+    
     @Column(nullable = false, columnDefinition = "TEXT")
     private String description;
     
     private String thumbnailUrl;
+    
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "game_images", joinColumns = @JoinColumn(name = "game_id"))
+    @Column(name = "image_url")
+    private List<String> images = new ArrayList<>();
+    
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "game_tags", joinColumns = @JoinColumn(name = "game_id"))
+    @Column(name = "tag")
+    private Set<String> tags = new HashSet<>();
+    
+    @Column(nullable = false)
+    private int estimatedPlaytimeMinutes;
     
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

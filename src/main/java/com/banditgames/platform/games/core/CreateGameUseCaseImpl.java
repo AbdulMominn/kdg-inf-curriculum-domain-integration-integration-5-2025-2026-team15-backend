@@ -10,15 +10,17 @@ import com.banditgames.platform.games.port.out.SaveGamePort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class CreateGameUseCaseImpl implements CreateGameUseCase {
     
     private final LoadGamePort loadGamePort;
-    private final SaveGamePort saveGamePort;
+    private final List<SaveGamePort> saveGamePorts;
     
-    public CreateGameUseCaseImpl(LoadGamePort loadGamePort, SaveGamePort saveGamePort) {
+    public CreateGameUseCaseImpl(LoadGamePort loadGamePort, List<SaveGamePort> saveGamePorts) {
         this.loadGamePort = loadGamePort;
-        this.saveGamePort = saveGamePort;
+        this.saveGamePorts = saveGamePorts;
     }
     
     @Override
@@ -38,13 +40,20 @@ public class CreateGameUseCaseImpl implements CreateGameUseCase {
         Game game = new Game(
             new GameId(),
             command.name(),
+            command.author(),
+            command.rules(),
             command.description(),
             command.thumbnailUrl(),
+            command.images(),
+            command.tags(),
+            command.estimatedPlaytimeMinutes(),
             command.genre(),
             configuration
         );
         
-        saveGamePort.saveGame(game);
+        saveGamePorts.forEach(port -> port.saveGame(game));
+        
+        game.commitEvents();
         
         return game.getId();
     }

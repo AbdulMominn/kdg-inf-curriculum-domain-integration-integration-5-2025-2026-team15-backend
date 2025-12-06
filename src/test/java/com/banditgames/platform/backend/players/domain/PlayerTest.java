@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.time.Instant;
+import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
@@ -59,7 +60,7 @@ public class PlayerTest {
         Instant createdAt = Instant.now();
         Instant lastSeen = Instant.now();
 
-        Player player = new Player(id, username, email, username, existingStats, settings, createdAt, lastSeen);
+        Player player = new Player(id, username, email, username, existingStats, settings, new ArrayList<>(), createdAt, lastSeen);
         player.recordGamePlayed(true, false);
 
         assertSame(newStats, player.getStats());

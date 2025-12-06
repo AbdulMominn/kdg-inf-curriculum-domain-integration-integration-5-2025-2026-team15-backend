@@ -1,10 +1,14 @@
 package com.banditgames.platform.players.adapter.in.mapper;
 
+import com.banditgames.platform.players.adapter.in.dto.PlayerAchievementDto;
 import com.banditgames.platform.players.adapter.in.dto.PlayerDto;
 import com.banditgames.platform.players.adapter.in.dto.PlayerSettingsDto;
 import com.banditgames.platform.players.adapter.in.dto.PlayerStatsDto;
 import com.banditgames.platform.players.domain.Player;
+import com.banditgames.platform.players.domain.PlayerAchievement;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 @Component
 public class PlayerDtoMapper {
@@ -17,6 +21,8 @@ public class PlayerDtoMapper {
             player.getEmail(),
             toStatsDto(player),
             toSettingsDto(player),
+            toAchievementDtos(player.getAchievements()),
+            player.getTotalAchievementPoints(),
             player.getCreatedAt(),
             player.getLastSeen()
         );
@@ -38,6 +44,22 @@ public class PlayerDtoMapper {
             player.getSettings().isNotificationsEnabled(),
             player.getSettings().isFriendRequestsEnabled(),
             player.getSettings().getFavoriteGames()
+        );
+    }
+
+    private List<PlayerAchievementDto> toAchievementDtos(List<PlayerAchievement> achievements) {
+        return achievements.stream()
+            .map(this::toAchievementDto)
+            .toList();
+    }
+
+    private PlayerAchievementDto toAchievementDto(PlayerAchievement achievement) {
+        return new PlayerAchievementDto(
+            achievement.getId().id().toString(),
+            achievement.getGameId().toString(),
+            achievement.getAchievementType(),
+            achievement.getAchievementDescription(),
+            achievement.getUnlockedAt()
         );
     }
 }

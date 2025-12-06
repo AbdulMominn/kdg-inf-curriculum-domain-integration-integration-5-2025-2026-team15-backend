@@ -1,7 +1,7 @@
 package com.banditgames.platform.backend.players.domain;
 
+import com.banditgames.platform.common.domain.SkillLevel;
 import com.banditgames.platform.players.domain.PlayerSettings;
-import com.banditgames.platform.players.domain.SkillLevel;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 

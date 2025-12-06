@@ -37,7 +37,7 @@ CREATE TABLE player.player_settings
     player_id               UUID PRIMARY KEY,
     preferred_skill_level   VARCHAR(64) NOT NULL,
     notifications_enabled   BOOLEAN     NOT NULL DEFAULT TRUE,
-    friend_requests_enabled BOOLEAN     NOT NULL DEFAULT TIME,
+    friend_requests_enabled BOOLEAN     NOT NULL DEFAULT TRUE,
     CONSTRAINT fk_player_settings_player
         FOREIGN KEY (player_id)
             REFERENCES player.player (player_id)

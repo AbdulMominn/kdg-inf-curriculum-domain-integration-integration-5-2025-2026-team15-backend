@@ -1,0 +1,87 @@
+### Variables are defined in http-client.env.json
+### Test lobby and game IDs should be stored in environment file
+
+###############################################
+# AUTHENTICATION
+###############################################
+
+### Get Access Token for Player 1 (Host)
+# @name loginPlayer1
+POST {{keycloakUrl}}/realms/banditgames/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id={{clientId}}&client_secret={{clientSecret}}&username={{username1}}&password=password123
+
+> {%
+    client.global.set("access_token_1", response.body.access_token);
+%}
+
+### Get Access Token for Player 2
+# @name loginPlayer2
+POST {{keycloakUrl}}/realms/banditgames/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id={{clientId}}&client_secret={{clientSecret}}&username={{username2}}&password=password123
+
+> {%
+    client.global.set("access_token_2", response.body.access_token);
+%}
+
+### Get Access Token for Player 3
+## @name loginPlayer3
+#POST {{keycloakUrl}}/realms/banditgames/protocol/openid-connect/token
+#Content-Type: application/x-www-form-urlencoded
+#
+#grant_type=password&client_id={{clientId}}&client_secret={{clientSecret}}&username={{username3}}&password=password123
+#
+#> {%
+#    client.global.set("access_token_3", response.body.access_token);
+#%}
+
+###############################################
+# 11. FULL LOBBY FLOW
+###############################################
+
+### Create a new lobby for full flow test
+# @name createFlowLobby
+POST {{baseUrl}}/api/lobbies
+Content-Type: application/json
+Authorization: Bearer {{access_token_1}}
+
+{
+  "gameId": "{{created_game_id}}",
+  "isPublic": true,
+  "password": null,
+  "maxPlayers": 2,
+  "aiOpponentEnabled": false,
+  "aiDifficulty": null
+}
+
+> {%
+    client.global.set("flow_lobby_id", response.body.lobbyId);
+%}
+
+### Player 2 joins
+POST {{baseUrl}}/api/lobbies/{{flow_lobby_id}}/join
+Authorization: Bearer {{access_token_2}}
+
+### Both players mark ready
+POST {{baseUrl}}/api/lobbies/{{flow_lobby_id}}/ready
+Authorization: Bearer {{access_token_1}}
+
+###
+POST {{baseUrl}}/api/lobbies/{{flow_lobby_id}}/ready
+Authorization: Bearer {{access_token_2}}
+
+### Check final lobby state (should be READY)
+GET {{baseUrl}}/api/lobbies/{{flow_lobby_id}}
+
+### Start the game (host only)
+# @name startGame
+POST {{baseUrl}}/api/lobbies/{{flow_lobby_id}}/start
+Authorization: Bearer {{access_token_1}}
+
+> {%
+    client.global.set("game_session_id", response.body.gameSessionId);
+    client.global.set("game_url", response.body.gameUrl);
+%}

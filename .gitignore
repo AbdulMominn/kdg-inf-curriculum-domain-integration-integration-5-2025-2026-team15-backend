@@ -38,6 +38,10 @@ out/
 
 
 #Infra
-infrastructure/idp_mysql_data
-infrastructure/postgresql
-infrastructure/rabbitmq
+infrastructure/platform-idp/idp_mysql_data
+infrastructure/platform-backend/postgresql
+infrastructure/platform-backend/rabbitmq
+
+# Http test environment variable files
+*.env.json
+*.env

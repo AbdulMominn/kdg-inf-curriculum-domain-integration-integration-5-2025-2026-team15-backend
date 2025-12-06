@@ -12,7 +12,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -24,10 +26,24 @@ public class CreateGameUseCaseImplTest {
     void createGameShouldThrowWhenGameNameAlreadyExists() {
         LoadGamePort loadGamePort = mock(LoadGamePort.class);
         SaveGamePort saveGamePort = mock(SaveGamePort.class);
-        CreateGameUseCaseImpl useCase = new CreateGameUseCaseImpl(loadGamePort, saveGamePort);
+        CreateGameUseCaseImpl useCase = new CreateGameUseCaseImpl(loadGamePort, List.of(saveGamePort));
         GameId gameId = GameId.of("b423117f-6210-47fb-9553-8c651630c8c9");
-        Game game = new Game(gameId, "name", "description", "picture.url", Genre.ACTION, new GameConfiguration("url", 1, 4, 30));
-        CreateGameCommand command = new CreateGameCommand(game.getName(), game.getDescription(), game.getThumbnailUrl(), game.getGenre(), game.getConfiguration().getGameUrl(), game.getConfiguration().getMinPlayers(), game.getConfiguration().getMaxPlayers(), game.getConfiguration().getEstimatedPlayTime());
+        Game game = new Game(gameId, "name", "author", "rules", "description", "picture.url", List.of(), Set.of(), 30, Genre.ACTION, new GameConfiguration("url", 1, 4, 30, "INDEXED"));
+        CreateGameCommand command = new CreateGameCommand(
+            game.getName(), 
+            game.getAuthor(),
+            game.getRules(),
+            game.getDescription(), 
+            game.getThumbnailUrl(),
+            game.getImages(),
+            game.getTags(),
+            game.getEstimatedPlaytimeMinutes(),
+            game.getGenre(), 
+            game.getConfiguration().getGameUrl(), 
+            game.getConfiguration().getMinPlayers(), 
+            game.getConfiguration().getMaxPlayers(), 
+            game.getConfiguration().getEstimatedPlayTime()
+        );
 
         when(loadGamePort.loadGameByName(command.name()))
                 .thenReturn(Optional.of(game));
@@ -40,10 +56,24 @@ public class CreateGameUseCaseImplTest {
     void createGameShouldSaveGame() {
         LoadGamePort loadGamePort = mock(LoadGamePort.class);
         SaveGamePort saveGamePort = mock(SaveGamePort.class);
-        CreateGameUseCaseImpl useCase = new CreateGameUseCaseImpl(loadGamePort, saveGamePort);
+        CreateGameUseCaseImpl useCase = new CreateGameUseCaseImpl(loadGamePort, List.of(saveGamePort));
         GameId gameId = GameId.of("b423117f-6210-47fb-9553-8c651630c8c9");
-        Game game = new Game(gameId, "name", "description", "picture.url", Genre.ACTION, new GameConfiguration("url", 1, 4, 30));
-        CreateGameCommand command = new CreateGameCommand(game.getName(), game.getDescription(), game.getThumbnailUrl(), game.getGenre(), game.getConfiguration().getGameUrl(), game.getConfiguration().getMinPlayers(), game.getConfiguration().getMaxPlayers(), game.getConfiguration().getEstimatedPlayTime());
+        Game game = new Game(gameId, "name", "author", "rules", "description", "picture.url", List.of(), Set.of(), 30, Genre.ACTION, new GameConfiguration("url", 1, 4, 30, "INDEXED"));
+        CreateGameCommand command = new CreateGameCommand(
+            game.getName(), 
+            game.getAuthor(),
+            game.getRules(),
+            game.getDescription(), 
+            game.getThumbnailUrl(),
+            game.getImages(),
+            game.getTags(),
+            game.getEstimatedPlaytimeMinutes(),
+            game.getGenre(), 
+            game.getConfiguration().getGameUrl(), 
+            game.getConfiguration().getMinPlayers(), 
+            game.getConfiguration().getMaxPlayers(), 
+            game.getConfiguration().getEstimatedPlayTime()
+        );
 
         when(loadGamePort.loadGameByName(command.name())).thenReturn(Optional.empty());
         GameId gameId1 = useCase.createGame(command);

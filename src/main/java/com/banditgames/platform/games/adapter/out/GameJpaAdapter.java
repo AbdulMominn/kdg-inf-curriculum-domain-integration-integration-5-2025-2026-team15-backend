@@ -5,6 +5,8 @@ import com.banditgames.platform.games.port.out.LoadGamePort;
 import com.banditgames.platform.games.port.out.SaveGamePort;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -76,8 +78,13 @@ public class GameJpaAdapter implements LoadGamePort, SaveGamePort {
         return new Game(
             new GameId(entity.getId()),
             entity.getName(),
+            entity.getAuthor(),
+            entity.getRules(),
             entity.getDescription(),
             entity.getThumbnailUrl(),
+            new ArrayList<>(entity.getImages()),
+            new HashSet<>(entity.getTags()),
+            entity.getEstimatedPlaytimeMinutes(),
             entity.getGenre(),
             achievements,
             configuration,
@@ -100,8 +107,13 @@ public class GameJpaAdapter implements LoadGamePort, SaveGamePort {
     private void toEntity(Game game, GameJpaEntity entity) {
         entity.setId(game.getId().id());
         entity.setName(game.getName());
+        entity.setAuthor(game.getAuthor());
+        entity.setRules(game.getRules());
         entity.setDescription(game.getDescription());
         entity.setThumbnailUrl(game.getThumbnailUrl());
+        entity.setImages(new ArrayList<>(game.getImages()));
+        entity.setTags(new HashSet<>(game.getTags()));
+        entity.setEstimatedPlaytimeMinutes(game.getEstimatedPlaytimeMinutes());
         entity.setGenre(game.getGenre());
         entity.setActive(game.isActive());
         entity.setCreatedAt(game.getCreatedAt());

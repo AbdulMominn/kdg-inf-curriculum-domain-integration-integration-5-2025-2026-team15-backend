@@ -1,6 +1,8 @@
 package com.banditgames.platform.players.adapter.out;
 
+import com.banditgames.platform.common.domain.SkillLevel;
 import com.banditgames.platform.players.domain.*;
+import com.banditgames.platform.players.port.out.LoadPlayerAchievementPort;
 import com.banditgames.platform.players.port.out.LoadPlayerPort;
 import com.banditgames.platform.players.port.out.SavePlayerPort;
 import org.springframework.stereotype.Component;
@@ -14,33 +16,36 @@ import java.util.stream.Collectors;
 public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
     
     private final PlayerJpaRepository playerRepository;
+    private final LoadPlayerAchievementPort loadPlayerAchievementPort;
     
-    public PlayerJpaAdapter(PlayerJpaRepository playerRepository) {
+    public PlayerJpaAdapter(PlayerJpaRepository playerRepository,
+                           LoadPlayerAchievementPort loadPlayerAchievementPort) {
         this.playerRepository = playerRepository;
+        this.loadPlayerAchievementPort = loadPlayerAchievementPort;
     }
     
     @Override
     public Optional<Player> loadPlayer(PlayerId playerId) {
         return playerRepository.findById(playerId.id())
-            .map(this::toDomain);
+            .map(entity -> toDomain(entity, playerId));
     }
     
     @Override
     public Optional<Player> loadPlayerByUsername(String username) {
         return playerRepository.findByUsername(username)
-            .map(this::toDomain);
+            .map(entity -> toDomain(entity, new PlayerId(entity.getId())));
     }
     
     @Override
     public Optional<Player> loadPlayerByEmail(String email) {
         return playerRepository.findByEmail(email)
-            .map(this::toDomain);
+            .map(entity -> toDomain(entity, new PlayerId(entity.getId())));
     }
     
     @Override
     public List<Player> loadAllPlayers() {
         return playerRepository.findAll().stream()
-            .map(this::toDomain)
+            .map(entity -> toDomain(entity, new PlayerId(entity.getId())))
             .collect(Collectors.toList());
     }
     
@@ -54,7 +59,7 @@ public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
         return player;
     }
     
-    private Player toDomain(PlayerJpaEntity entity) {
+    private Player toDomain(PlayerJpaEntity entity, PlayerId playerId) {
         PlayerStats stats = new PlayerStats(
             entity.getGamesPlayed(),
             entity.getWins(),
@@ -68,13 +73,16 @@ public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
             entity.isFriendRequestsEnabled(), entity.getFavoriteGames() != null ? new HashSet<>(entity.getFavoriteGames()) : new HashSet<>()
         );
         
+        List<PlayerAchievement> achievements = loadPlayerAchievementPort.loadPlayerAchievements(playerId);
+        
         return new Player(
-            new PlayerId(entity.getId()),
+            playerId,
             entity.getUsername(),
             entity.getEmail(),
             entity.getDisplayName(),
             stats,
             settings,
+            achievements,
             entity.getCreatedAt(),
             entity.getLastSeen()
         );

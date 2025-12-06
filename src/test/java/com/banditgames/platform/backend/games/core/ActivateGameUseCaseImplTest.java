@@ -10,7 +10,9 @@ import com.banditgames.platform.games.port.out.SaveGamePort;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -23,17 +25,22 @@ public class ActivateGameUseCaseImplTest {
         LoadGamePort loadGamePort = mock(LoadGamePort.class);
         SaveGamePort saveGamePort = mock(SaveGamePort.class);
 
-        ActivateGameUseCaseImpl useCase = new ActivateGameUseCaseImpl(loadGamePort, saveGamePort);
+        ActivateGameUseCaseImpl useCase = new ActivateGameUseCaseImpl(loadGamePort, List.of(saveGamePort));
 
         GameId gameId = new GameId();
 
         Game game = new Game(
                 gameId,
                 "test game",
+                "author",
+                "rules",
                 "description",
                 "picture.png",
+                List.of(),
+                Set.of(),
+                30,
                 Genre.ACTION,
-                new GameConfiguration("url", 1, 4, 30)
+                new GameConfiguration("url", 1, 4, 30, "INDEXED")
         );
 
         game.deactivate();
@@ -53,17 +60,22 @@ public class ActivateGameUseCaseImplTest {
         SaveGamePort saveGamePort = mock(SaveGamePort.class);
 
         ActivateGameUseCaseImpl useCase =
-                new ActivateGameUseCaseImpl(loadGamePort, saveGamePort);
+                new ActivateGameUseCaseImpl(loadGamePort, List.of(saveGamePort));
 
         GameId gameId = new GameId();
 
         Game game = new Game(
                 gameId,
                 "test Game",
+                "author",
+                "rules",
                 "description",
                 "picture.png",
+                List.of(),
+                Set.of(),
+                30,
                 Genre.ACTION,
-                new GameConfiguration("url", 1, 4, 30)
+                new GameConfiguration("url", 1, 4, 30, "INDEXED")
         );
 
         when(loadGamePort.loadGame(gameId)).thenReturn(Optional.of(game));
@@ -81,7 +93,7 @@ public class ActivateGameUseCaseImplTest {
         SaveGamePort saveGamePort = mock(SaveGamePort.class);
 
         ActivateGameUseCaseImpl useCase =
-                new ActivateGameUseCaseImpl(loadGamePort, saveGamePort);
+                new ActivateGameUseCaseImpl(loadGamePort, List.of(saveGamePort));
 
         GameId gameId = new GameId();
 
@@ -100,7 +112,7 @@ public class ActivateGameUseCaseImplTest {
         SaveGamePort saveGamePort = mock(SaveGamePort.class);
 
         ActivateGameUseCaseImpl useCase =
-                new ActivateGameUseCaseImpl(loadGamePort, saveGamePort);
+                new ActivateGameUseCaseImpl(loadGamePort, List.of(saveGamePort));
 
         GameId gameId = new GameId();
 

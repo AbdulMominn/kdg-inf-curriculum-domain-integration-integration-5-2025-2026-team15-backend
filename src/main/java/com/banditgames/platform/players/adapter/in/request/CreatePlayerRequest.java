@@ -12,6 +12,4 @@ public record CreatePlayerRequest(
         String displayName,
         FirstLoginDto notificationSettings
 
-//        Difficulty difficultySettings
-
 ) {}

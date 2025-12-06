@@ -1,0 +1,20 @@
+package com.banditgames.platform.common.events;
+
+public enum EventCatalog {
+    GAME_REGISTERED,
+    GAME_UPDATED,
+    GAME_DEACTIVATED,
+    
+    LOBBY_CREATED,
+    PLAYER_JOINED_LOBBY,
+    PLAYER_LEFT_LOBBY,
+    PLAYER_READY_CHANGED,
+    LOBBY_STARTED,
+    LOBBY_CANCELLED,
+    
+    MATCHMAKING_REQUESTED,
+    MATCHMAKING_MATCHED,
+    MATCHMAKING_CANCELLED,
+    
+    ACHIEVEMENT_ACQUIRED
+}

@@ -1,5 +1,5 @@
 package com.banditgames.platform.players.domain;
-
+import com.banditgames.platform.common.domain.SkillLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 

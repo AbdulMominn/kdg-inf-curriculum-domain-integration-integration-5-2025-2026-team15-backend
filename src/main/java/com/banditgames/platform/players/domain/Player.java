@@ -1,8 +1,10 @@
 package com.banditgames.platform.players.domain;
-
 import lombok.Getter;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 @Getter
 public class Player {
@@ -10,8 +12,11 @@ public class Player {
     private String username;
     private String displayName;
     private String email;
+    private String avatarUrl;
+    private String bio;
     private PlayerStats stats;
     private PlayerSettings settings;
+    private List<PlayerAchievement> achievements;
     private Instant createdAt;
     private Instant lastSeen;
 
@@ -22,6 +27,7 @@ public class Player {
         this.displayName = username;
         this.stats = PlayerStats.initial();
         this.settings = PlayerSettings.defaults();
+        this.achievements = new ArrayList<>();
         this.createdAt = Instant.now();
         this.lastSeen = Instant.now();
     }
@@ -38,13 +44,15 @@ public class Player {
     }
 
     public Player(PlayerId id, String username, String email, String displayName,
-                  PlayerStats stats, PlayerSettings settings, Instant createdAt, Instant lastSeen) {
+                  PlayerStats stats, PlayerSettings settings, List<PlayerAchievement> achievements,
+                  Instant createdAt, Instant lastSeen) {
         this.id = id;
         this.username = username;
         this.email = email;
         this.displayName = displayName;
         this.stats = stats;
         this.settings = settings;
+        this.achievements = new ArrayList<>(achievements);
         this.createdAt = createdAt;
         this.lastSeen = lastSeen;
     }
@@ -66,5 +74,25 @@ public class Player {
 
     public void updateSettings(PlayerSettings newSettings) {
         this.settings = newSettings;
+    }
+
+    public void unlockAchievement(PlayerAchievement achievement) {
+        boolean alreadyUnlocked = achievements.stream()
+            .anyMatch(a -> a.getAchievementType().equals(achievement.getAchievementType()) 
+                        && a.getGameId().equals(achievement.getGameId()));
+        
+        if (!alreadyUnlocked) {
+            this.achievements.add(achievement);
+        }
+    }
+
+    public int getTotalAchievementPoints() {
+        return achievements.size();
+    }
+
+    public List<PlayerAchievement> getAchievementsByGame(UUID gameId) {
+        return achievements.stream()
+            .filter(a -> a.getGameId().equals(gameId))
+            .toList();
     }
 }

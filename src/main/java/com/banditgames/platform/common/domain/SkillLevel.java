@@ -1,4 +1,4 @@
-package com.banditgames.platform.players.domain;
+package com.banditgames.platform.common.domain;
 
 public enum SkillLevel {
     BEGINNER,

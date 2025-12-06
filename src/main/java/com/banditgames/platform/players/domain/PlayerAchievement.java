@@ -1,29 +1,41 @@
 package com.banditgames.platform.players.domain;
-
-import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.time.Instant;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 
 @Getter
 public class PlayerAchievement {
+    private PlayerAchievementId id;
     private PlayerId playerId;
     private UUID gameId;
-    private UUID achievementId;
+    private String achievementType;
+    private String achievementDescription;
     private Instant unlockedAt;
 
-    private PlayerAchievement(PlayerId playerId, UUID gameId, UUID achievementId) {
-        this.gameId = gameId;
+    private PlayerAchievement(PlayerId playerId, UUID gameId, String achievementType,
+                              String achievementDescription) {
+        this.id = new PlayerAchievementId();
         this.playerId = playerId;
-        this.achievementId = achievementId;
+        this.gameId = gameId;
+        this.achievementType = achievementType;
+        this.achievementDescription = achievementDescription;
         this.unlockedAt = Instant.now();
     }
 
-    public static PlayerAchievement unlock(PlayerId playerId, UUID gameId, UUID achievementId) {
-        return new PlayerAchievement(playerId, gameId, achievementId);
+    public PlayerAchievement(PlayerAchievementId id, PlayerId playerId, UUID gameId, 
+                            String achievementType, String achievementDescription,
+                            Instant unlockedAt) {
+        this.id = id;
+        this.playerId = playerId;
+        this.gameId = gameId;
+        this.achievementType = achievementType;
+        this.achievementDescription = achievementDescription;
+        this.unlockedAt = unlockedAt;
+    }
+
+    public static PlayerAchievement unlock(PlayerId playerId, UUID gameId, 
+                                          String achievementType, String achievementDescription) {
+        return new PlayerAchievement(playerId, gameId, achievementType, achievementDescription);
     }
 }

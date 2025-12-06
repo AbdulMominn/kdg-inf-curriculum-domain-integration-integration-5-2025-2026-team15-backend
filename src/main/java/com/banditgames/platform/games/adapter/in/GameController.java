@@ -18,6 +18,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashSet;
 import java.util.List;
 
 @RestController
@@ -50,8 +51,13 @@ public class GameController {
     public ResponseEntity<GameIdResponse> createGame(@Valid @RequestBody CreateGameRequest request) {
         CreateGameCommand command = new CreateGameCommand(
             request.name(),
+            request.author(),
+            request.rules(),
             request.description(),
             request.thumbnailUrl(),
+            request.images(),
+            request.tags() != null ? request.tags() : new HashSet<>(),
+            request.estimatedPlaytimeMinutes(),
             Genre.valueOf(request.genre()),
             request.gameUrl(),
             request.minPlayers(),
@@ -73,9 +79,12 @@ public class GameController {
         UpdateGameCommand command = new UpdateGameCommand(
             GameId.of(gameId),
             request.name(),
+            request.author(),
+            request.rules(),
             request.description(),
             request.thumbnailUrl(),
-            Genre.valueOf(request.genre())
+            Genre.valueOf(request.genre()),
+            request.estimatedPlaytimeMinutes()
         );
 
         updateGameUseCase.updateGame(command);

@@ -3,12 +3,17 @@ package com.banditgames.platform.players.adapter.in;
 import com.banditgames.platform.players.adapter.in.dto.PlayerDto;
 import com.banditgames.platform.players.adapter.in.mapper.PlayerDtoMapper;
 import com.banditgames.platform.players.adapter.in.request.CreatePlayerRequest;
+import com.banditgames.platform.players.adapter.in.request.SendFriendRequestRequest;
+import com.banditgames.platform.players.adapter.in.response.FriendRequestResponse;
 import com.banditgames.platform.players.adapter.in.response.PlayerIdResponse;
 import com.banditgames.platform.players.domain.Player;
 import com.banditgames.platform.players.domain.PlayerId;
 import com.banditgames.platform.players.domain.PlayerSettings;
 import com.banditgames.platform.players.port.in.CreatePlayerCommand;
 import com.banditgames.platform.players.port.in.CreatePlayerUseCase;
+import com.banditgames.platform.players.port.in.GetPlayerFriendsUseCase;
+import com.banditgames.platform.players.port.in.SendFriendRequestCommand;
+import com.banditgames.platform.players.port.in.SendFriendRequestUseCase;
 import com.banditgames.platform.players.port.out.LoadPlayerPort;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -27,14 +32,20 @@ public class PlayerController {
 
     private final CreatePlayerUseCase createPlayerUseCase;
     private final LoadPlayerPort loadPlayerPort;
+    private final GetPlayerFriendsUseCase getPlayerFriendsUseCase;
+    private final SendFriendRequestUseCase sendFriendRequestUseCase;
     private final PlayerDtoMapper playerDtoMapper;
 
     public PlayerController(
             CreatePlayerUseCase createPlayerUseCase,
             LoadPlayerPort loadPlayerPort,
+            GetPlayerFriendsUseCase getPlayerFriendsUseCase,
+            SendFriendRequestUseCase sendFriendRequestUseCase,
             PlayerDtoMapper playerDtoMapper) {
         this.createPlayerUseCase = createPlayerUseCase;
         this.loadPlayerPort = loadPlayerPort;
+        this.getPlayerFriendsUseCase = getPlayerFriendsUseCase;
+        this.sendFriendRequestUseCase = sendFriendRequestUseCase;
         this.playerDtoMapper = playerDtoMapper;
     }
 
@@ -98,6 +109,36 @@ public class PlayerController {
         return loadPlayerPort.loadPlayer(PlayerId.of(userId))
             .map(player -> ResponseEntity.ok(playerDtoMapper.toDto(player)))
             .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{playerId}/friends")
+    public ResponseEntity<List<PlayerDto>> getPlayerFriends(@PathVariable String playerId) {
+        List<Player> friends = getPlayerFriendsUseCase.getPlayerFriends(PlayerId.of(playerId));
+        
+        List<PlayerDto> friendDtos = friends.stream()
+            .map(playerDtoMapper::toDto)
+            .toList();
+        
+        return ResponseEntity.ok(friendDtos);
+    }
+
+    @PostMapping("/friends/request")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<FriendRequestResponse> sendFriendRequest(
+            @Valid @RequestBody SendFriendRequestRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        
+        String userId = jwt.getClaimAsString(StandardClaimNames.SUB);
+        
+        SendFriendRequestCommand command = new SendFriendRequestCommand(
+            PlayerId.of(userId),
+            PlayerId.of(request.recipientId())
+        );
+        
+        var friendshipId = sendFriendRequestUseCase.sendFriendRequest(command);
+        
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(new FriendRequestResponse(friendshipId.toString()));
     }
 
 }

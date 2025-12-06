@@ -17,7 +17,15 @@ The project follows hexagonal architecture with two main bounded contexts so far
 
 - **Players** - User profiles, statistics, friendships, and achievements
 - **Games** - Game catalog, configuration, and achievements
+- **Lobby** - Matchmaking, lobby management, and game session coordination
 - **Common** - Shared configurations and utilities
+
+## Key Features
+
+- **Event Sourcing** - Domain events published via Spring Application Event Bus for eventual consistency
+- **Anti-Corruption Layer** - External game service integration with flexible player mapping strategies
+- **JWT Authentication** - Keycloak OAuth2 integration with role-based access control
+- **Modular Architecture** - Clean separation of concerns with hexagonal architecture
 
 ## Prerequisites
 
@@ -29,17 +37,82 @@ The project follows hexagonal architecture with two main bounded contexts so far
 
 ### 1. Start Infrastructure
 
-Start PostgreSQL, Keycloak, and RabbitMQ using Docker Compose:
+The infrastructure uses Docker Compose with a modular structure. All compose files are located in the `infrastructure/` directory.
+
+#### Infrastructure Structure
+
+```
+infrastructure/
+├── compose.yaml                          # Main compose file (includes all modules)
+├── .env                                  # Environment configuration
+├── platform-backend/
+│   └── compose.yaml                      # Backend services (PostgreSQL, RabbitMQ)
+├── platform-idp/
+│   └── compose.yaml                      # Identity Provider (Keycloak, MySQL)
+├── platform-frontend/
+│   └── compose.yaml                      # Frontend services
+└── games/
+    ├── chessgame/
+    │   └── compose.yaml                  # Chess game services
+    └── tictactoe/
+        └── compose.yaml                  # Tic-tac-toe game services
+```
+
+
+#### Docker Compose Profiles
+
+The infrastructure uses Docker Compose profiles to control which services are started:
+
+- **`all`** - Starts all platform services (PostgreSQL, RabbitMQ, Keycloak) and all game services
+- **`banditgames`** - Starts only platform services (PostgreSQL, RabbitMQ, Keycloak)
+- **`keycloak`** - Starts only Keycloak and its MySQL database
+- **`chessgame`** - Starts chess game services (frontend, backend, PostgreSQL)
+
+Configure which profiles to use in `infrastructure/.env`:
+
+All environment variables for all services are centralized in the main .env file
+
+```bash
+COMPOSE_PROFILES="all"  # or "banditgames,chessgame"
+```
+
+#### Starting Services
 
 ```bash
 cd infrastructure
+
+# Start all services (as configured in .env)
 docker compose up -d
+
+# Start specific profile without editing the env
+docker compose --profile banditgames up -d
+
 ```
 
-Services will be available at:
-- PostgreSQL: `localhost:5443`
-- Keycloak: `http://localhost:8180`
-- RabbitMQ Management: `http://localhost:15672`
+#### Platform Services
+
+When started, the following platform services will be available:
+
+- **PostgreSQL** (Bandit Games): `localhost:5443`
+  - Username: `user`
+  - Password: `password`
+  - Database: `postgres`
+
+- **RabbitMQ**: `localhost:5672` (AMQP), `localhost:15672` (Management UI)
+  - Username: `user`
+  - Password: `password`
+
+- **Keycloak**: `http://localhost:8180`
+  - Admin username: `admin`
+  - Admin password: `admin`
+
+#### Game Services (when chessgame profile is active)
+
+- **Chess Game Frontend**: `http://localhost:3333`
+- **Chess Game Backend**: `http://localhost:8080`
+- **Chess Game PostgreSQL**: `localhost:5444`
+
+## We run the platform backend on port 8091 and the chessgame backend on port 8080 because the chessgame frontend expects it to be on localhost:8080  
 
 ### 2. Configure Keycloak
 
@@ -93,6 +166,8 @@ Services will be available at:
    - Email: `player2@example.com`
    - Password: `password123`
 
+   Add a first and last name as well.
+
 #### Configure Roles (Optional)
 
 6. Create roles:
@@ -116,19 +191,13 @@ Test files are located in `src/test/http/`:
 
 - `game.http` - Game and achievement management endpoints
 - `player.http` - Player management endpoints
+- `lobby.http` - Lobby creation, joining, and game session management
 
-#### IntelliJ IDEA / VS Code
+#### IntelliJ IDEA
+- Update variables if needed using the env.json file
 - Open the `.http` files
-- Update variables if needed (client secret, tokens)
-- Click the "Run" icon next to each request
-
-### Manual Testing Flow
-
-1. **Authenticate** (get access token)
-2. **Create players** using test users
-3. **Create games** with achievements
-4. **Test game operations** (update, activate/deactivate)
-5. **Test player operations** (profile, stats)
+- Set the environment to dev in the top left bar
+- Click the "Run" icon next to each request or click run all
 
 ## Currently Implemented API Endpoints
 
@@ -149,6 +218,15 @@ Test files are located in `src/test/http/`:
 - `POST /api/games/{id}/achievements` - Add achievement to game
 - `PUT /api/games/{id}/activate` - Activate game
 - `PUT /api/games/{id}/deactivate` - Deactivate game
+
+### Lobbies
+- `POST /api/lobbies` - Create lobby
+- `GET /api/lobbies` - Get all lobbies
+- `GET /api/lobbies/{id}` - Get lobby by ID
+- `POST /api/lobbies/{id}/join` - Join lobby (authenticated user)
+- `POST /api/lobbies/{id}/leave` - Leave lobby (authenticated user)
+- `POST /api/lobbies/{id}/ready` - Toggle ready status (authenticated user)
+- `POST /api/lobbies/{id}/start` - Start game (creates session on external game service)
 
 ## Security
 
