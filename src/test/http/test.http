@@ -1,0 +1,351 @@
+### Variables
+@baseUrl = http://localhost:8080
+@contentType = application/json
+@keycloakUrl = http://localhost:8180
+
+### Test Game IDs (will be populated after creation)
+@gameId1 = 960be61f-ecc7-420d-800a-f8ce2c3e0afa
+@achievementId1 = f3956bbf-ceb1-4db9-8aff-e0db3eb6fcf8
+
+### Admin credentials
+@clientId=backend-client
+@clientSecret=trZvZ7e2nfZGos74uX7B3P0QrGKWuS1K
+@adminUsername=banditadmin
+@adminPassword=admin
+
+###############################################
+### AUTHENTICATION
+###############################################
+
+### Get Access Token for Admin
+### @name loginAdmin
+POST {{keycloakUrl}}/realms/banditgames/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+    &client_id={{clientId}}
+    &client_secret={{clientSecret}}
+    &username={{adminUsername}}
+    &password={{adminPassword}}
+
+> {%
+    client.global.set("access_token", response.body.access_token);
+%}
+
+
+### 1
+POST {{baseUrl}}/api/games/524ebab9-05bc-4e71-87a4-1d380f2fa08c/achievements
+Content-Type: {{contentType}}
+Authorization: Bearer {{access_token}}
+
+{
+  "achievementName": "First Victory",
+  "achievementDescription": "Win your first game",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvNTM5My81MzkzNzQ5LnBuZw==",
+  "points": 10
+}
+
+### 2
+POST {{baseUrl}}/api/games/524ebab9-05bc-4e71-87a4-1d380f2fa08c/achievements
+Content-Type: {{contentType}}
+Authorization: Bearer {{access_token}}
+
+{
+  "achievementName": "Quick Start",
+  "achievementDescription": "Complete the tutorial",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMjk3Ny8yOTc3OTA4LnBuZw==",
+  "points": 5
+}
+
+### 3
+POST {{baseUrl}}/api/games/524ebab9-05bc-4e71-87a4-1d380f2fa08c/achievements
+Content-Type: {{contentType}}
+Authorization: Bearer {{access_token}}
+
+{
+  "achievementName": "Strategist",
+  "achievementDescription": "Win 5 games in a row",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMTI5MzMvMTI5MzM2OTgucG5n",
+  "points": 20
+}
+
+### 4
+POST {{baseUrl}}/api/games/524ebab9-05bc-4e71-87a4-1d380f2fa08c/achievements
+Content-Type: {{contentType}}
+Authorization: Bearer {{access_token}}
+
+{
+  "achievementName": "Marathon Player",
+  "achievementDescription": "Play 10 games",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMTM3NDUvMTM3NDU1NjgucG5n",
+  "points": 15
+}
+
+### 5
+POST {{baseUrl}}/api/games/524ebab9-05bc-4e71-87a4-1d380f2fa08c/achievements
+Content-Type: {{contentType}}
+Authorization: Bearer {{access_token}}
+
+{
+  "achievementName": "Champion",
+  "achievementDescription": "Win 20 games",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMTcwOTkvMTcwOTkwNjQucG5n",
+  "points": 50
+}
+
+
+### 1
+POST {{baseUrl}}/api/games/524ebab9-05bc-4e71-87a4-1d380f2fa08c/achievements
+Content-Type: {{contentType}}
+Authorization: Bearer {{access_token}}
+
+{
+  "achievementName": "First Victory",
+  "achievementDescription": "Win your first game",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvNTM5My81MzkzNzQ5LnBuZw==",
+  "points": 10
+}
+
+### 2
+POST {{baseUrl}}/api/games/524ebab9-05bc-4e71-87a4-1d380f2fa08c/achievements
+
+{
+  "achievementName": "Quick Start",
+  "achievementDescription": "Complete the tutorial",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMjk3Ny8yOTc3OTA4LnBuZw==",
+  "points": 5
+}
+
+### 3
+POST {{baseUrl}}/api/games/524ebab9-05bc-4e71-87a4-1d380f2fa08c/achievements
+
+{
+  "achievementName": "Strategist",
+  "achievementDescription": "Win 5 games in a row",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMTI5MzMvMTI5MzM2OTgucG5n",
+  "points": 20
+}
+
+### 4
+POST {{baseUrl}}/api/games/524ebab9-05bc-4e71-87a4-1d380f2fa08c/achievements
+
+{
+  "achievementName": "Marathon Player",
+  "achievementDescription": "Play 10 games",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMTM3NDUvMTM3NDU1NjgucG5n",
+  "points": 15
+}
+
+### 5
+POST {{baseUrl}}/api/games/524ebab9-05bc-4e71-87a4-1d380f2fa08c/achievements
+
+{
+  "achievementName": "Champion",
+  "achievementDescription": "Win 20 games",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMTcwOTkvMTcwOTkwNjQucG5n",
+  "points": 50
+}
+
+
+### 1
+POST {{baseUrl}}/api/games/5d12a910-8fb7-4a4f-8bd3-b18eb7aef597/achievements
+
+{
+  "achievementName": "First Victory",
+  "achievementDescription": "Win your first game",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvNTM5My81MzkzNzQ5LnBuZw==",
+  "points": 10
+}
+
+### 2
+POST {{baseUrl}}/api/games/5d12a910-8fb7-4a4f-8bd3-b18eb7aef597/achievements
+
+{
+  "achievementName": "Quick Start",
+  "achievementDescription": "Complete the tutorial",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMjk3Ny8yOTc3OTA4LnBuZw==",
+  "points": 5
+}
+
+### 3
+POST {{baseUrl}}/api/games/5d12a910-8fb7-4a4f-8bd3-b18eb7aef597/achievements
+
+{
+  "achievementName": "Strategist",
+  "achievementDescription": "Win 5 games in a row",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMTI5MzMvMTI5MzM2OTgucG5n",
+  "points": 20
+}
+
+### 4
+POST {{baseUrl}}/api/games/5d12a910-8fb7-4a4f-8bd3-b18eb7aef597/achievements
+
+{
+  "achievementName": "Marathon Player",
+  "achievementDescription": "Play 10 games",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMTM3NDUvMTM3NDU1NjgucG5n",
+  "points": 15
+}
+
+### 5
+POST {{baseUrl}}/api/games/5d12a910-8fb7-4a4f-8bd3-b18eb7aef597/achievements
+
+{
+  "achievementName": "Champion",
+  "achievementDescription": "Win 20 games",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMTcwOTkvMTcwOTkwNjQucG5n",
+  "points": 50
+}
+
+### 1
+POST {{baseUrl}}/api/games/b323d34c-b4f7-4015-8974-35c78d21d5a2/achievements
+
+{
+  "achievementName": "First Victory",
+  "achievementDescription": "Win your first game",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvNTM5My81MzkzNzQ5LnBuZw==",
+  "points": 10
+}
+
+### 2
+POST {{baseUrl}}/api/games/b323d34c-b4f7-4015-8974-35c78d21d5a2/achievements
+
+{
+  "achievementName": "Quick Start",
+  "achievementDescription": "Complete the tutorial",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMjk3Ny8yOTc3OTA4LnBuZw==",
+  "points": 5
+}
+
+### 3
+POST {{baseUrl}}/api/games/b323d34c-b4f7-4015-8974-35c78d21d5a2/achievements
+
+{
+  "achievementName": "Strategist",
+  "achievementDescription": "Win 5 games in a row",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMTI5MzMvMTI5MzM2OTgucG5n",
+  "points": 20
+}
+
+### 4
+POST {{baseUrl}}/api/games/b323d34c-b4f7-4015-8974-35c78d21d5a2/achievements
+
+{
+  "achievementName": "Marathon Player",
+  "achievementDescription": "Play 10 games",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMTM3NDUvMTM3NDU1NjgucG5n",
+  "points": 15
+}
+
+### 5
+POST {{baseUrl}}/api/games/b323d34c-b4f7-4015-8974-35c78d21d5a2/achievements
+
+{
+  "achievementName": "Champion",
+  "achievementDescription": "Win 20 games",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMTcwOTkvMTcwOTkwNjQucG5n",
+  "points": 50
+}
+
+
+### 1
+POST {{baseUrl}}/api/games/1a4980ba-171d-4d93-9667-d7d333bf0b4c/achievements
+
+{
+  "achievementName": "First Victory",
+  "achievementDescription": "Win your first game",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvNTM5My81MzkzNzQ5LnBuZw==",
+  "points": 10
+}
+
+### 2
+POST {{baseUrl}}/api/games/1a4980ba-171d-4d93-9667-d7d333bf0b4c/achievements
+
+{
+  "achievementName": "Quick Start",
+  "achievementDescription": "Complete the tutorial",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMjk3Ny8yOTc3OTA4LnBuZw==",
+  "points": 5
+}
+
+### 3
+POST {{baseUrl}}/api/games/1a4980ba-171d-4d93-9667-d7d333bf0b4c/achievements
+
+{
+  "achievementName": "Strategist",
+  "achievementDescription": "Win 5 games in a row",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMTI5MzMvMTI5MzM2OTgucG5n",
+  "points": 20
+}
+
+### 4
+POST {{baseUrl}}/api/games/1a4980ba-171d-4d93-9667-d7d333bf0b4c/achievements
+
+{
+  "achievementName": "Marathon Player",
+  "achievementDescription": "Play 10 games",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMTM3NDUvMTM3NDU1NjgucG5n",
+  "points": 15
+}
+
+### 5
+POST {{baseUrl}}/api/games/1a4980ba-171d-4d93-9667-d7d333bf0b4c/achievements
+
+{
+  "achievementName": "Champion",
+  "achievementDescription": "Win 20 games",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMTcwOTkvMTcwOTkwNjQucG5n",
+  "points": 50
+}
+
+
+
+### 1
+POST {{baseUrl}}/api/games/2c53001e-ee79-451d-a9f6-c595cf324ac1/achievements
+
+{
+  "achievementName": "First Victory",
+  "achievementDescription": "Win your first game",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvNTM5My81MzkzNzQ5LnBuZw==",
+  "points": 10
+}
+
+### 2
+POST {{baseUrl}}/api/games/2c53001e-ee79-451d-a9f6-c595cf324ac1/achievements
+
+{
+  "achievementName": "Quick Start",
+  "achievementDescription": "Complete the tutorial",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMjk3Ny8yOTc3OTA4LnBuZw==",
+  "points": 5
+}
+
+### 3
+POST {{baseUrl}}/api/games/2c53001e-ee79-451d-a9f6-c595cf324ac1/achievements
+
+{
+  "achievementName": "Strategist",
+  "achievementDescription": "Win 5 games in a row",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMTI5MzMvMTI5MzM2OTgucG5n",
+  "points": 20
+}
+
+### 4
+POST {{baseUrl}}/api/games/2c53001e-ee79-451d-a9f6-c595cf324ac1/achievements
+
+{
+  "achievementName": "Marathon Player",
+  "achievementDescription": "Play 10 games",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMTM3NDUvMTM3NDU1NjgucG5n",
+  "points": 15
+}
+
+### 5
+POST {{baseUrl}}/api/games/2c53001e-ee79-451d-a9f6-c595cf324ac1/achievements
+
+{
+  "achievementName": "Champion",
+  "achievementDescription": "Win 20 games",
+  "imageUrl": "https://i.pinimgproxy.com/?url=aHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS8yNTYvMTcwOTkvMTcwOTkwNjQucG5n",
+  "points": 50
+}

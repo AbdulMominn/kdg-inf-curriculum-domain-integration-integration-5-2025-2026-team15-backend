@@ -2,6 +2,7 @@ package com.banditgames.platform.players.core;
 
 import com.banditgames.platform.players.domain.Player;
 import com.banditgames.platform.players.domain.PlayerId;
+import com.banditgames.platform.players.domain.PlayerSettings;
 import com.banditgames.platform.players.port.in.CreatePlayerCommand;
 import com.banditgames.platform.players.port.in.CreatePlayerUseCase;
 import com.banditgames.platform.players.port.out.LoadPlayerPort;
@@ -37,7 +38,13 @@ public class CreatePlayerUseCaseImpl implements CreatePlayerUseCase {
         Player player = new Player(
             command.id(),
             command.username(),
-            command.email()
+            command.displayName(),
+            command.email(),
+                new PlayerSettings(
+                        command.settings().isNotificationsEnabled(),
+                        command.settings().isFriendRequestsEnabled()
+                )
+
         );
         
         savePlayerPorts.forEach(port -> port.savePlayer(player));
