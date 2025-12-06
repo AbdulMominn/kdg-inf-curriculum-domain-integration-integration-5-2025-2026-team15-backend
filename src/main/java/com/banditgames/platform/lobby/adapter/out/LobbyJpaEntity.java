@@ -48,6 +48,9 @@ public class LobbyJpaEntity {
     @Column(nullable = false)
     private Instant expiresAt;
     
+    @Column(length = 255)
+    private String gameSessionId;
+    
     @OneToMany(mappedBy = "lobby", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<LobbyParticipantJpaEntity> participants = new ArrayList<>();
     

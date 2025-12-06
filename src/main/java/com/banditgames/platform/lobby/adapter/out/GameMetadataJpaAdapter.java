@@ -28,7 +28,6 @@ public class GameMetadataJpaAdapter implements LoadGameMetadataPort {
             return Optional.empty();
         }
         
-        // Rebuild state from events (event sourcing)
         return Optional.of(rebuildFromEvents(events));
     }
     
@@ -41,7 +40,8 @@ public class GameMetadataJpaAdapter implements LoadGameMetadataPort {
             latestEvent.getGameUrl(),
             latestEvent.getMinPlayers(),
             latestEvent.getMaxPlayers(),
-            latestEvent.isActive()
+            latestEvent.isActive(),
+            latestEvent.getPlayerFieldMappingStrategy()
         );
     }
     
@@ -55,7 +55,8 @@ public class GameMetadataJpaAdapter implements LoadGameMetadataPort {
             event.gameUrl(),
             event.minPlayers(),
             event.maxPlayers(),
-            true
+            true,
+            "CHESS"
         );
         repository.save(entity);
     }
@@ -70,7 +71,8 @@ public class GameMetadataJpaAdapter implements LoadGameMetadataPort {
             event.gameUrl(),
             event.minPlayers(),
             event.maxPlayers(),
-            event.isActive()
+            event.isActive(),
+            "CHESS"
         );
         repository.save(entity);
     }

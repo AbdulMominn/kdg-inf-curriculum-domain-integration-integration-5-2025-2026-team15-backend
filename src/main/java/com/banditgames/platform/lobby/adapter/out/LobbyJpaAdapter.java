@@ -57,7 +57,6 @@ public class LobbyJpaAdapter implements LoadLobbyPort, SaveLobbyPort {
             ))
             .collect(Collectors.toList());
         
-        // Reconstitute participants ready state
         for (int i = 0; i < entity.getParticipants().size(); i++) {
             participants.get(i).setReady(entity.getParticipants().get(i).isReady());
         }
@@ -78,7 +77,8 @@ public class LobbyJpaAdapter implements LoadLobbyPort, SaveLobbyPort {
             participants,
             LobbyStatus.valueOf(entity.getStatus()),
             entity.getCreatedAt(),
-            entity.getExpiresAt()
+            entity.getExpiresAt(),
+            entity.getGameSessionId()
         );
     }
     
@@ -97,8 +97,8 @@ public class LobbyJpaAdapter implements LoadLobbyPort, SaveLobbyPort {
             : null);
         entity.setCreatedAt(lobby.getCreatedAt());
         entity.setExpiresAt(lobby.getExpiresAt());
+        entity.setGameSessionId(lobby.getGameSessionId());
         
-        // Map participants
         entity.getParticipants().clear();
         for (LobbyParticipant participant : lobby.getParticipants()) {
             LobbyParticipantJpaEntity participantEntity = new LobbyParticipantJpaEntity();

@@ -29,6 +29,7 @@ public class LobbyController {
     private final LeaveLobbyUseCase leaveLobbyUseCase;
     private final ToggleReadyUseCase toggleReadyUseCase;
     private final GetLobbyUseCase getLobbyUseCase;
+    private final StartGameUseCase startGameUseCase;
     private final LobbyDtoMapper lobbyDtoMapper;
     
     public LobbyController(CreateLobbyUseCase createLobbyUseCase,
@@ -36,12 +37,14 @@ public class LobbyController {
                           LeaveLobbyUseCase leaveLobbyUseCase,
                           ToggleReadyUseCase toggleReadyUseCase,
                           GetLobbyUseCase getLobbyUseCase,
+                          StartGameUseCase startGameUseCase,
                           LobbyDtoMapper lobbyDtoMapper) {
         this.createLobbyUseCase = createLobbyUseCase;
         this.joinLobbyUseCase = joinLobbyUseCase;
         this.leaveLobbyUseCase = leaveLobbyUseCase;
         this.toggleReadyUseCase = toggleReadyUseCase;
         this.getLobbyUseCase = getLobbyUseCase;
+        this.startGameUseCase = startGameUseCase;
         this.lobbyDtoMapper = lobbyDtoMapper;
     }
     
@@ -133,5 +136,23 @@ public class LobbyController {
         toggleReadyUseCase.toggleReady(command);
         
         return ResponseEntity.ok().build();
+    }
+    
+    @PostMapping("/{lobbyId}/start")
+    public ResponseEntity<StartGameResponse> startGame(
+            @PathVariable String lobbyId,
+            @AuthenticationPrincipal Jwt jwt) {
+        
+        String userId = jwt.getClaimAsString(StandardClaimNames.SUB);
+        PlayerId playerId = PlayerId.of(userId);
+        
+        StartGameCommand command = new StartGameCommand(
+            LobbyId.of(lobbyId),
+            playerId
+        );
+        
+        StartGameResponse response = startGameUseCase.startGame(command);
+        
+        return ResponseEntity.ok(response);
     }
 }

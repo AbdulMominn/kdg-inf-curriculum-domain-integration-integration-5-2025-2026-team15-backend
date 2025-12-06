@@ -29,7 +29,6 @@ public class PlayerAchievementJpaAdapter implements LoadPlayerAchievementPort, S
     
     @Override
     public PlayerAchievement savePlayerAchievement(PlayerAchievement achievement) {
-        // Avoid duplicate achievement entries by player/game/type
         if (repository.existsByPlayerIdAndGameIdAndAchievementType(
                 achievement.getPlayerId().id(),
                 achievement.getGameId(),

@@ -38,10 +38,8 @@ public class AddAchievementUseCaseImpl implements AddAchievementUseCase {
         
         game.addAchievement(achievement);
         
-        // Execute all ports (JPA persistence, event publishing, etc.)
         saveGamePorts.forEach(port -> port.saveGame(game));
         
-        // Commit events AFTER all ports have processed
         game.commitEvents();
         
         return achievement.getId();

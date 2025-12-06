@@ -29,10 +29,8 @@ public class ActivateGameUseCaseImpl implements ActivateGameUseCase {
         
         game.activate();
         
-        // Execute all ports (JPA persistence, event publishing, etc.)
         saveGamePorts.forEach(port -> port.saveGame(game));
         
-        // Commit events AFTER all ports have processed
         game.commitEvents();
     }
     
@@ -44,10 +42,8 @@ public class ActivateGameUseCaseImpl implements ActivateGameUseCase {
         
         game.deactivate();
         
-        // Execute all ports (JPA persistence, event publishing, etc.)
         saveGamePorts.forEach(port -> port.saveGame(game));
         
-        // Commit events AFTER all ports have processed
         game.commitEvents();
     }
 }

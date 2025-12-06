@@ -20,6 +20,7 @@ public class Lobby {
     private final Instant createdAt;
     private final Instant expiresAt;
     private LobbyStatus status;
+    private String gameSessionId;
     
     private Lobby(LobbyId id, GameId gameId, PlayerId hostPlayerId, LobbySettings settings,
                   Instant createdAt, Instant expiresAt) {
@@ -33,7 +34,6 @@ public class Lobby {
         this.status = LobbyStatus.WAITING;
     }
     
-    // Factory method for creating a new lobby
     public static Lobby create(GameId gameId, PlayerId hostPlayerId, String hostDisplayName,
                                LobbySettings settings, int expirationMinutes) {
         LobbyId lobbyId = new LobbyId();
@@ -42,13 +42,11 @@ public class Lobby {
         
         Lobby lobby = new Lobby(lobbyId, gameId, hostPlayerId, settings, now, expiresAt);
         
-        // Host automatically joins as first participant
         lobby.addParticipant(hostPlayerId, hostDisplayName, null);
         
         return lobby;
     }
     
-    // Reconstitution constructor for loading from persistence
     public Lobby(LobbyId id, GameId gameId, PlayerId hostPlayerId, LobbySettings settings,
                  List<LobbyParticipant> participants, LobbyStatus status,
                  Instant createdAt, Instant expiresAt) {
@@ -60,6 +58,21 @@ public class Lobby {
         this.status = status;
         this.createdAt = createdAt;
         this.expiresAt = expiresAt;
+        this.gameSessionId = null;
+    }
+    
+    public Lobby(LobbyId id, GameId gameId, PlayerId hostPlayerId, LobbySettings settings,
+                 List<LobbyParticipant> participants, LobbyStatus status,
+                 Instant createdAt, Instant expiresAt, String gameSessionId) {
+        this.id = id;
+        this.gameId = gameId;
+        this.hostPlayerId = hostPlayerId;
+        this.settings = settings;
+        this.participants = new ArrayList<>(participants);
+        this.status = status;
+        this.createdAt = createdAt;
+        this.expiresAt = expiresAt;
+        this.gameSessionId = gameSessionId;
     }
     
     public void addParticipant(PlayerId playerId, String displayName, String teamAssignment) {
@@ -83,7 +96,6 @@ public class Lobby {
         validateLobbyState(LobbyStatus.WAITING, "Cannot leave lobby that is not waiting");
         
         if (playerId.equals(hostPlayerId) && participants.size() > 1) {
-            // If host leaves and there are other players, promote first participant to host
             throw new InvalidLobbyStateException("Host cannot leave lobby with other players. Cancel the lobby instead.");
         }
         
@@ -132,6 +144,21 @@ public class Lobby {
         }
         
         this.status = LobbyStatus.STARTING;
+    }
+    
+    public void setGameSessionId(String gameSessionId) {
+        if (this.gameSessionId != null) {
+            throw new InvalidLobbyStateException("Game session ID already set");
+        }
+        this.gameSessionId = gameSessionId;
+        this.status = LobbyStatus.IN_GAME;
+    }
+    
+    public void markGameStarted() {
+        if (this.status != LobbyStatus.STARTING) {
+            throw new InvalidLobbyStateException("Can only mark game as started from STARTING state");
+        }
+        this.status = LobbyStatus.IN_GAME;
     }
     
     public void cancel() {

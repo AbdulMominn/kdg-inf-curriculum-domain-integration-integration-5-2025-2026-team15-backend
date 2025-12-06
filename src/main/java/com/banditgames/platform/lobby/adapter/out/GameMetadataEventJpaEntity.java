@@ -40,12 +40,16 @@ public class GameMetadataEventJpaEntity {
     @Column(nullable = false)
     private boolean isActive;
     
+    @Column(length = 50)
+    private String playerFieldMappingStrategy;
+    
     public GameMetadataEventJpaEntity() {
     }
     
     public GameMetadataEventJpaEntity(UUID uuid, Instant eventPit, String eventType,
                                      UUID gameId, String gameName, String gameUrl,
-                                     int minPlayers, int maxPlayers, boolean isActive) {
+                                     int minPlayers, int maxPlayers, boolean isActive,
+                                     String playerFieldMappingStrategy) {
         this.uuid = uuid;
         this.eventPit = eventPit;
         this.eventType = eventType;
@@ -55,5 +59,6 @@ public class GameMetadataEventJpaEntity {
         this.minPlayers = minPlayers;
         this.maxPlayers = maxPlayers;
         this.isActive = isActive;
+        this.playerFieldMappingStrategy = playerFieldMappingStrategy;
     }
 }

@@ -37,11 +37,8 @@ public class UpdateGameUseCaseImpl implements UpdateGameUseCase {
             command.estimatedPlaytimeMinutes()
         );
         
-        // Execute all ports (JPA persistence, event publishing, etc.)
-        // Ports have NO side effects on domain objects
         saveGamePorts.forEach(port -> port.saveGame(game));
         
-        // Commit events AFTER all ports have processed
         game.commitEvents();
     }
 }

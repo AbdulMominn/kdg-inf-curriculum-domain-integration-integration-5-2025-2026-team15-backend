@@ -31,7 +31,6 @@ public class MatchmakingRequest {
         this.matchedLobbyId = null;
     }
     
-    // Factory method for creating a new matchmaking request
     public static MatchmakingRequest create(PlayerId playerId, GameId gameId,
                                            SkillLevel preferredSkillLevel, int timeoutMinutes) {
         MatchmakingRequestId id = new MatchmakingRequestId();
@@ -41,7 +40,6 @@ public class MatchmakingRequest {
         return new MatchmakingRequest(id, playerId, gameId, preferredSkillLevel, now, expiresAt);
     }
     
-    // Reconstitution constructor for loading from persistence
     public MatchmakingRequest(MatchmakingRequestId id, PlayerId playerId, GameId gameId,
                              SkillLevel preferredSkillLevel, MatchmakingStatus status,
                              LobbyId matchedLobbyId, Instant createdAt, Instant expiresAt) {
@@ -87,22 +85,18 @@ public class MatchmakingRequest {
     }
     
     public boolean isCompatibleWith(MatchmakingRequest other) {
-        // Must be for the same game
         if (!this.gameId.equals(other.gameId)) {
             return false;
         }
         
-        // Cannot match with self
         if (this.playerId.equals(other.playerId)) {
             return false;
         }
         
-        // Both must be pending
         if (this.status != MatchmakingStatus.PENDING || other.status != MatchmakingStatus.PENDING) {
             return false;
         }
         
-        // Skill level compatibility - allow one level difference
         if (this.preferredSkillLevel != null && other.preferredSkillLevel != null) {
             int skillDiff = Math.abs(
                 this.preferredSkillLevel.ordinal() - other.preferredSkillLevel.ordinal()

@@ -51,11 +51,8 @@ public class CreateGameUseCaseImpl implements CreateGameUseCase {
             configuration
         );
         
-        // Execute all ports (JPA persistence, event publishing, etc.)
-        // Ports have NO side effects on domain objects
         saveGamePorts.forEach(port -> port.saveGame(game));
         
-        // Commit events AFTER all ports have processed
         game.commitEvents();
         
         return game.getId();

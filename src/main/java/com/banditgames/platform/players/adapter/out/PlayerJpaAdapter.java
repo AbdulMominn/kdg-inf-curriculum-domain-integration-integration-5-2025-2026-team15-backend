@@ -73,7 +73,6 @@ public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
             new HashSet<>(entity.getFavoriteGames())
         );
         
-        // Load achievements for read model
         List<PlayerAchievement> achievements = loadPlayerAchievementPort.loadPlayerAchievements(playerId);
         
         return new Player(

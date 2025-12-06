@@ -13,16 +13,23 @@ public class GameMetadata {
     private final int minPlayers;
     private final int maxPlayers;
     private final boolean isActive;
+    private final String playerFieldMappingStrategy;
     private final Instant lastUpdated;
     
     public GameMetadata(GameId gameId, String gameName, String gameUrlTemplate,
                        int minPlayers, int maxPlayers, boolean isActive) {
+        this(gameId, gameName, gameUrlTemplate, minPlayers, maxPlayers, isActive, "INDEXED");
+    }
+    
+    public GameMetadata(GameId gameId, String gameName, String gameUrlTemplate,
+                       int minPlayers, int maxPlayers, boolean isActive, String playerFieldMappingStrategy) {
         this.gameId = gameId;
         this.gameName = gameName;
         this.gameUrlTemplate = gameUrlTemplate;
         this.minPlayers = minPlayers;
         this.maxPlayers = maxPlayers;
         this.isActive = isActive;
+        this.playerFieldMappingStrategy = playerFieldMappingStrategy != null ? playerFieldMappingStrategy : "INDEXED";
         this.lastUpdated = Instant.now();
     }
     

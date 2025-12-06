@@ -50,7 +50,6 @@ public class Game {
         this.createdAt = Instant.now();
         this.updatedAt = Instant.now();
         
-        // Emit GameRegisteredEvent
         this.uncommittedEvents.add(new GameRegisteredEvent(
             id.id(),
             name,
@@ -95,7 +94,6 @@ public class Game {
         this.estimatedPlaytimeMinutes = estimatedPlaytimeMinutes;
         this.updatedAt = Instant.now();
         
-        // Emit GameUpdatedEvent
         this.uncommittedEvents.add(new GameUpdatedEvent(
             id.id(),
             name,
@@ -147,7 +145,6 @@ public class Game {
         this.configuration = configuration;
         this.updatedAt = Instant.now();
         
-        // Emit GameUpdatedEvent
         this.uncommittedEvents.add(new GameUpdatedEvent(
             id.id(),
             name,
@@ -162,7 +159,6 @@ public class Game {
         this.active = true;
         this.updatedAt = Instant.now();
         
-        // Emit GameUpdatedEvent
         this.uncommittedEvents.add(new GameUpdatedEvent(
             id.id(),
             name,
@@ -177,7 +173,6 @@ public class Game {
         this.active = false;
         this.updatedAt = Instant.now();
         
-        // Emit GameUpdatedEvent
         this.uncommittedEvents.add(new GameUpdatedEvent(
             id.id(),
             name,

@@ -25,7 +25,6 @@ public class CreateLobbyUseCaseImpl implements CreateLobbyUseCase {
     
     @Override
     public LobbyId createLobby(CreateLobbyCommand command) {
-        // Verify game exists and is active
         loadGameMetadataPort.loadGameMetadata(command.gameId())
             .filter(metadata -> metadata.isActive())
             .orElseThrow(() -> new IllegalArgumentException("Game not found or inactive"));
@@ -36,7 +35,7 @@ public class CreateLobbyUseCaseImpl implements CreateLobbyUseCase {
         } else if (command.isPublic()) {
             settings = LobbySettings.publicLobby(command.maxPlayers());
         } else {
-            String passwordHash = command.password(); // TODO: Hash password properly
+            String passwordHash = command.password(); // TODO: should use an actual hashing function her
             settings = LobbySettings.privateLobby(passwordHash, command.maxPlayers());
         }
         

@@ -26,9 +26,8 @@ public class JoinLobbyUseCaseImpl implements JoinLobbyUseCase {
         Lobby lobby = loadLobbyPort.loadLobby(command.lobbyId())
             .orElseThrow(() -> new LobbyNotFoundException(command.lobbyId().id()));
         
-        // Verify password if private lobby
         if (command.password() != null) {
-            String hashedPassword = command.password(); // TODO: Hash password properly
+            String hashedPassword = command.password(); // TODO: hash pw properly
             if (!lobby.getSettings().verifyPassword(hashedPassword)) {
                 throw new IllegalArgumentException("Invalid password");
             }

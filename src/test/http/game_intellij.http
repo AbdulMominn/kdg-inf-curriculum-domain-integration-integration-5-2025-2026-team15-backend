@@ -26,11 +26,11 @@ Content-Type: application/json
 #Authorization: Bearer {{admin_token}}
 
 {
-  "name": "Chess Masters",
+  "name": "Chess 2",
   "description": "A classic strategy game of chess with modern features and online multiplayer support.",
   "thumbnailUrl": "https://example.com/chess-thumbnail.jpg",
   "genre": "STRATEGY",
-  "gameUrl": "https://games.example.com/chess",
+  "gameUrl": "http://localhost:8083/game/{sessionId}",
   "minPlayers": 2,
   "maxPlayers": 2,
   "estimatedPlayTime": 30,

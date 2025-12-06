@@ -11,12 +11,18 @@ public class GameConfiguration {
     private int minPlayers;
     private int maxPlayers;
     private int estimatedPlayTime;
+    private String playerFieldMappingStrategy;
 
     public GameConfiguration(String gameUrl, int minPlayers, int maxPlayers, int estimatedPlayTime) {
+        this(gameUrl, minPlayers, maxPlayers, estimatedPlayTime, "INDEXED");
+    }
+    
+    public GameConfiguration(String gameUrl, int minPlayers, int maxPlayers, int estimatedPlayTime, String playerFieldMappingStrategy) {
         this.gameUrl = gameUrl;
         this.minPlayers = minPlayers;
         this.maxPlayers = maxPlayers;
         this.estimatedPlayTime = estimatedPlayTime;
+        this.playerFieldMappingStrategy = playerFieldMappingStrategy != null ? playerFieldMappingStrategy : "INDEXED";
     }
 
     public void updateUrl(String gameUrl) {
