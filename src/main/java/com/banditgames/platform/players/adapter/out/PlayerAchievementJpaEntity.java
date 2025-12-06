@@ -8,7 +8,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "player_achievements",
+@Table(name = "player_achievements", 
        uniqueConstraints = @UniqueConstraint(columnNames = {"player_id", "game_id", "achievement_type"}))
 @Getter
 @Setter

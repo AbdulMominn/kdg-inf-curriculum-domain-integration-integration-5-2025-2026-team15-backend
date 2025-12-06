@@ -28,9 +28,16 @@ public class PlayerAchievementJpaAdapter implements LoadPlayerAchievementPort, S
     }
     
     @Override
+    public List<PlayerAchievement> loadPlayerAchievementsByGame(PlayerId playerId, UUID gameId) {
+        return repository.findByPlayerIdAndGameId(playerId.id(), gameId).stream()
+            .map(this::toDomain)
+            .collect(Collectors.toList());
+    }
+    
+    @Override
     public PlayerAchievement savePlayerAchievement(PlayerAchievement achievement) {
         if (repository.existsByPlayerIdAndGameIdAndAchievementType(
-                achievement.getPlayerId().id(),
+                achievement.getPlayerId().id(), 
                 achievement.getGameId(),
                 achievement.getAchievementType())) {
             return achievement;
