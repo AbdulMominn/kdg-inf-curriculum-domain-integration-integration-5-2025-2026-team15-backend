@@ -22,7 +22,6 @@ public class PlayerJpaEntity {
     @Column(nullable = false, unique = true)
     private String username;
     
-    @Column(nullable = false)
     private String displayName;
     
     @Column(nullable = false, unique = true)

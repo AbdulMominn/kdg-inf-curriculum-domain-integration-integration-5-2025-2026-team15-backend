@@ -39,7 +39,7 @@ public class CreateGameUseCaseImplTest {
             game.getTags(),
             game.getEstimatedPlaytimeMinutes(),
             game.getGenre(), 
-            game.getConfiguration().getGameUrl(), 
+            game.getConfiguration().getFrontendUrl(), 
             game.getConfiguration().getMinPlayers(), 
             game.getConfiguration().getMaxPlayers(), 
             game.getConfiguration().getEstimatedPlayTime()
@@ -69,7 +69,7 @@ public class CreateGameUseCaseImplTest {
             game.getTags(),
             game.getEstimatedPlaytimeMinutes(),
             game.getGenre(), 
-            game.getConfiguration().getGameUrl(), 
+            game.getConfiguration().getFrontendUrl(), 
             game.getConfiguration().getMinPlayers(), 
             game.getConfiguration().getMaxPlayers(), 
             game.getConfiguration().getEstimatedPlayTime()

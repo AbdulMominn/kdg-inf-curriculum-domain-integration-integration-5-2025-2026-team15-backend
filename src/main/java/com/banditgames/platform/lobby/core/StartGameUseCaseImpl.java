@@ -14,6 +14,7 @@ import com.banditgames.platform.players.domain.PlayerId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -22,17 +23,17 @@ import java.util.stream.Collectors;
 public class StartGameUseCaseImpl implements StartGameUseCase {
     
     private final LoadLobbyPort loadLobbyPort;
-    private final SaveLobbyPort saveLobbyPort;
+    private final List<SaveLobbyPort> saveLobbyPorts;
     private final LoadGameMetadataPort loadGameMetadataPort;
     private final GameServicePort gameServicePort;
     
     public StartGameUseCaseImpl(
             LoadLobbyPort loadLobbyPort,
-            SaveLobbyPort saveLobbyPort,
+            List<SaveLobbyPort> saveLobbyPorts,
             LoadGameMetadataPort loadGameMetadataPort,
             GameServicePort gameServicePort) {
         this.loadLobbyPort = loadLobbyPort;
-        this.saveLobbyPort = saveLobbyPort;
+        this.saveLobbyPorts = saveLobbyPorts;
         this.loadGameMetadataPort = loadGameMetadataPort;
         this.gameServicePort = gameServicePort;
     }
@@ -59,7 +60,9 @@ public class StartGameUseCaseImpl implements StartGameUseCase {
         );
         
         lobby.setGameSessionId(createdSessionId);
-        saveLobbyPort.saveLobby(lobby);
+        saveLobbyPorts.forEach(port -> port.saveLobby(lobby));
+        
+        lobby.commitEvents();
         
         String gameUrl = gameMetadata.buildGameUrl(createdSessionId);
         

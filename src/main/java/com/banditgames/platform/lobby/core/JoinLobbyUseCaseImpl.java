@@ -9,16 +9,18 @@ import com.banditgames.platform.lobby.port.out.SaveLobbyPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @Transactional
 public class JoinLobbyUseCaseImpl implements JoinLobbyUseCase {
     
     private final LoadLobbyPort loadLobbyPort;
-    private final SaveLobbyPort saveLobbyPort;
+    private final List<SaveLobbyPort> saveLobbyPorts;
     
-    public JoinLobbyUseCaseImpl(LoadLobbyPort loadLobbyPort, SaveLobbyPort saveLobbyPort) {
+    public JoinLobbyUseCaseImpl(LoadLobbyPort loadLobbyPort, List<SaveLobbyPort> saveLobbyPorts) {
         this.loadLobbyPort = loadLobbyPort;
-        this.saveLobbyPort = saveLobbyPort;
+        this.saveLobbyPorts = saveLobbyPorts;
     }
     
     @Override
@@ -35,6 +37,8 @@ public class JoinLobbyUseCaseImpl implements JoinLobbyUseCase {
         
         lobby.addParticipant(command.playerId(), command.displayName(), null);
         
-        saveLobbyPort.saveLobby(lobby);
+        saveLobbyPorts.forEach(port -> port.saveLobby(lobby));
+        
+        lobby.commitEvents();
     }
 }

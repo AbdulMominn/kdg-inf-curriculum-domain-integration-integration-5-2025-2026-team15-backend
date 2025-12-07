@@ -1,5 +1,7 @@
 package com.banditgames.platform.lobby.domain;
 
+import com.banditgames.platform.common.events.DomainEvent;
+import com.banditgames.platform.common.events.LobbyInviteSentEvent;
 import com.banditgames.platform.games.domain.GameId;
 import com.banditgames.platform.lobby.domain.exceptions.*;
 import com.banditgames.platform.players.domain.PlayerId;
@@ -21,6 +23,8 @@ public class Lobby {
     private final Instant expiresAt;
     private LobbyStatus status;
     private String gameSessionId;
+    
+    private final List<DomainEvent> uncommittedEvents = new ArrayList<>();
     
     private Lobby(LobbyId id, GameId gameId, PlayerId hostPlayerId, LobbySettings settings,
                   Instant createdAt, Instant expiresAt) {
@@ -226,5 +230,32 @@ public class Lobby {
         if (!isHost(requesterId)) {
             throw new NotLobbyHostException(requesterId.id(), id.id());
         }
+    }
+    
+    public void invitePlayer(PlayerId inviterId, PlayerId inviteeId) {
+        validateHost(inviterId);
+        validateLobbyState(LobbyStatus.WAITING, "Cannot invite players when lobby is not waiting");
+        
+        if (isFull()) {
+            throw new LobbyFullException(id.id());
+        }
+        
+        if (isParticipant(inviteeId)) {
+            throw new IllegalArgumentException("Player is already in the lobby");
+        }
+        
+        this.uncommittedEvents.add(new LobbyInviteSentEvent(
+            id.id(),
+            inviterId.id(),
+            inviteeId.id()
+        ));
+    }
+    
+    public List<DomainEvent> getUncommittedEvents() {
+        return new ArrayList<>(uncommittedEvents);
+    }
+    
+    public void commitEvents() {
+        uncommittedEvents.clear();
     }
 }

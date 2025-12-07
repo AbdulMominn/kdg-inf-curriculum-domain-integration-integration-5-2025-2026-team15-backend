@@ -7,21 +7,25 @@ import com.banditgames.platform.players.port.in.SendFriendRequestUseCase;
 import com.banditgames.platform.players.port.out.LoadPlayerPort;
 import com.banditgames.platform.players.port.out.SaveFriendshipPort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
 public class SendFriendRequestUseCaseImpl implements SendFriendRequestUseCase {
     
     private final LoadPlayerPort loadPlayerPort;
-    private final SaveFriendshipPort saveFriendshipPort;
+    private final List<SaveFriendshipPort> saveFriendshipPorts;
     
-    public SendFriendRequestUseCaseImpl(LoadPlayerPort loadPlayerPort, SaveFriendshipPort saveFriendshipPort) {
+    public SendFriendRequestUseCaseImpl(LoadPlayerPort loadPlayerPort, 
+                                       List<SaveFriendshipPort> saveFriendshipPorts) {
         this.loadPlayerPort = loadPlayerPort;
-        this.saveFriendshipPort = saveFriendshipPort;
+        this.saveFriendshipPorts = saveFriendshipPorts;
     }
     
     @Override
+    @Transactional
     public UUID sendFriendRequest(SendFriendRequestCommand command) {
         Player requester = loadPlayerPort.loadPlayer(command.requesterId())
             .orElseThrow(() -> new IllegalArgumentException("Requester player not found"));
@@ -34,7 +38,10 @@ public class SendFriendRequestUseCaseImpl implements SendFriendRequestUseCase {
             command.recipientId().id()
         );
         
-        Friendship saved = saveFriendshipPort.saveFriendship(friendship);
-        return saved.getId();
+        saveFriendshipPorts.forEach(port -> port.saveFriendship(friendship));
+        
+        friendship.commitEvents();
+        
+        return friendship.getId();
     }
 }

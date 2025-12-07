@@ -202,31 +202,44 @@ Test files are located in `src/test/http/`:
 ## Currently Implemented API Endpoints
 
 ### Players
-- `POST /api/players` - Create player
+- `POST /api/players` - Create player (authenticated)
 - `GET /api/players` - Get all players
-- `GET /api/players/{id}` - Get player by ID
+- `GET /api/players/{playerId}` - Get player by ID
 - `GET /api/players/username/{username}` - Get player by username
-- `GET /api/players/me` - Get current authenticated player
+- `GET /api/players/me` - Get current authenticated player (authenticated)
+- `GET /api/players/{playerId}/friends` - Get player's friends list
+- `POST /api/players/friends/request` - Send friend request (authenticated)
+- `POST /api/players/friends/request/{friendshipId}/accept` - Accept friend request (authenticated)
+- `POST /api/players/friends/request/{friendshipId}/reject` - Reject friend request (authenticated)
 
 ### Games
+- `POST /api/games/register` - Register game
 - `POST /api/games` - Create game
 - `GET /api/games` - Get all games
-- `GET /api/games/{id}` - Get game by ID
+- `GET /api/games/{gameId}` - Get game by ID
 - `GET /api/games/active` - Get active games
 - `GET /api/games/genre/{genre}` - Get games by genre
-- `PUT /api/games/{id}` - Update game
-- `POST /api/games/{id}/achievements` - Add achievement to game
-- `PUT /api/games/{id}/activate` - Activate game
-- `PUT /api/games/{id}/deactivate` - Deactivate game
+- `PUT /api/games/{gameId}` - Update game
+- `POST /api/games/{gameId}/achievements` - Add achievement to game
+- `PUT /api/games/{gameId}/activate` - Activate game
+- `PUT /api/games/{gameId}/deactivate` - Deactivate game
 
 ### Lobbies
-- `POST /api/lobbies` - Create lobby
-- `GET /api/lobbies` - Get all lobbies
-- `GET /api/lobbies/{id}` - Get lobby by ID
-- `POST /api/lobbies/{id}/join` - Join lobby (authenticated user)
-- `POST /api/lobbies/{id}/leave` - Leave lobby (authenticated user)
-- `POST /api/lobbies/{id}/ready` - Toggle ready status (authenticated user)
-- `POST /api/lobbies/{id}/start` - Start game (creates session on external game service)
+- `POST /api/lobbies` - Create lobby (authenticated)
+- `GET /api/lobbies/{lobbyId}` - Get lobby by ID
+- `POST /api/lobbies/{lobbyId}/join` - Join lobby (authenticated)
+- `POST /api/lobbies/{lobbyId}/invite` - Invite player to lobby (authenticated, host only)
+- `POST /api/lobbies/{lobbyId}/leave` - Leave lobby (authenticated)
+- `POST /api/lobbies/{lobbyId}/ready` - Toggle ready status (authenticated)
+- `POST /api/lobbies/{lobbyId}/start` - Start game (authenticated, host only)
+
+### Notifications
+- `GET /api/notifications` - Get all notifications for current user (authenticated)
+- `GET /api/notifications/unread` - Get unread notifications for current user (authenticated)
+- `POST /api/notifications/{notificationId}/accept` - Accept notification (authenticated, triggers auto-accept for friend requests and auto-join for lobby invites)
+- `POST /api/notifications/{notificationId}/reject` - Reject notification (authenticated)
+- `POST /api/notifications/{notificationId}/dismiss` - Dismiss notification (authenticated)
+- `POST /api/notifications/{notificationId}/read` - Mark notification as read (authenticated)
 
 ## Security
 

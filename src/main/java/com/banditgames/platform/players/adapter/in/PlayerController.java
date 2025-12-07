@@ -9,11 +9,7 @@ import com.banditgames.platform.players.adapter.in.response.PlayerIdResponse;
 import com.banditgames.platform.players.domain.Player;
 import com.banditgames.platform.players.domain.PlayerId;
 import com.banditgames.platform.players.domain.PlayerSettings;
-import com.banditgames.platform.players.port.in.CreatePlayerCommand;
-import com.banditgames.platform.players.port.in.CreatePlayerUseCase;
-import com.banditgames.platform.players.port.in.GetPlayerFriendsUseCase;
-import com.banditgames.platform.players.port.in.SendFriendRequestCommand;
-import com.banditgames.platform.players.port.in.SendFriendRequestUseCase;
+import com.banditgames.platform.players.port.in.*;
 import com.banditgames.platform.players.port.out.LoadPlayerPort;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -25,6 +21,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/players")
@@ -34,6 +31,8 @@ public class PlayerController {
     private final LoadPlayerPort loadPlayerPort;
     private final GetPlayerFriendsUseCase getPlayerFriendsUseCase;
     private final SendFriendRequestUseCase sendFriendRequestUseCase;
+    private final AcceptFriendRequestUseCase acceptFriendRequestUseCase;
+    private final RejectFriendRequestUseCase rejectFriendRequestUseCase;
     private final PlayerDtoMapper playerDtoMapper;
 
     public PlayerController(
@@ -41,11 +40,15 @@ public class PlayerController {
             LoadPlayerPort loadPlayerPort,
             GetPlayerFriendsUseCase getPlayerFriendsUseCase,
             SendFriendRequestUseCase sendFriendRequestUseCase,
+            AcceptFriendRequestUseCase acceptFriendRequestUseCase,
+            RejectFriendRequestUseCase rejectFriendRequestUseCase,
             PlayerDtoMapper playerDtoMapper) {
         this.createPlayerUseCase = createPlayerUseCase;
         this.loadPlayerPort = loadPlayerPort;
         this.getPlayerFriendsUseCase = getPlayerFriendsUseCase;
         this.sendFriendRequestUseCase = sendFriendRequestUseCase;
+        this.acceptFriendRequestUseCase = acceptFriendRequestUseCase;
+        this.rejectFriendRequestUseCase = rejectFriendRequestUseCase;
         this.playerDtoMapper = playerDtoMapper;
     }
 
@@ -59,14 +62,21 @@ public class PlayerController {
         String username = jwt.getClaimAsString(StandardClaimNames.PREFERRED_USERNAME);
         String email = jwt.getClaimAsString(StandardClaimNames.EMAIL);
 
+        boolean notificationsEnabled = request.notificationSettings() != null 
+                ? request.notificationSettings().notificationsEnabled() 
+                : true;
+        boolean friendRequestsEnabled = request.notificationSettings() != null 
+                ? request.notificationSettings().friendRequestsEnabled() 
+                : true;
+
         CreatePlayerCommand command = new CreatePlayerCommand(
                 PlayerId.of(userId),
                 username,
                 email,
                 request.displayName(),
                 new PlayerSettings(
-                        request.notificationSettings().notificationsEnabled(),
-                        request.notificationSettings().friendRequestsEnabled()
+                        notificationsEnabled,
+                        friendRequestsEnabled
                 )
         );
 
@@ -139,6 +149,42 @@ public class PlayerController {
         
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(new FriendRequestResponse(friendshipId.toString()));
+    }
+    
+    @PostMapping("/friends/request/{friendshipId}/accept")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Void> acceptFriendRequest(
+            @PathVariable UUID friendshipId,
+            @AuthenticationPrincipal Jwt jwt) {
+        
+        String userId = jwt.getClaimAsString(StandardClaimNames.SUB);
+        
+        AcceptFriendRequestCommand command = new AcceptFriendRequestCommand(
+            friendshipId,
+            PlayerId.of(userId)
+        );
+        
+        acceptFriendRequestUseCase.acceptFriendRequest(command);
+        
+        return ResponseEntity.ok().build();
+    }
+    
+    @PostMapping("/friends/request/{friendshipId}/reject")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Void> rejectFriendRequest(
+            @PathVariable UUID friendshipId,
+            @AuthenticationPrincipal Jwt jwt) {
+        
+        String userId = jwt.getClaimAsString(StandardClaimNames.SUB);
+        
+        RejectFriendRequestCommand command = new RejectFriendRequestCommand(
+            friendshipId,
+            PlayerId.of(userId)
+        );
+        
+        rejectFriendRequestUseCase.rejectFriendRequest(command);
+        
+        return ResponseEntity.ok().build();
     }
 
 }

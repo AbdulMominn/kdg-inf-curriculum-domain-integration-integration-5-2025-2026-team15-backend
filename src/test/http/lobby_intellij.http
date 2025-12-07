@@ -85,3 +85,104 @@ Authorization: Bearer {{access_token_1}}
     client.global.set("game_session_id", response.body.gameSessionId);
     client.global.set("game_url", response.body.gameUrl);
 %}
+
+###############################################
+# 12. LOBBY INVITE FLOW WITH AUTO-JOIN
+###############################################
+
+### Create a new lobby for invite flow test
+# @name createInviteLobby
+POST {{baseUrl}}/api/lobbies
+Content-Type: application/json
+Authorization: Bearer {{access_token_1}}
+
+{
+  "gameId": "{{created_game_id}}",
+  "isPublic": true,
+  "password": null,
+  "maxPlayers": 2,
+  "aiOpponentEnabled": false,
+  "aiDifficulty": null
+}
+
+> {%
+    client.global.set("invite_lobby_id", response.body.lobbyId);
+    client.log("Invite Lobby ID: " + response.body.lobbyId);
+%}
+
+### Player 1 (host) invites Player 2
+POST {{baseUrl}}/api/lobbies/{{invite_lobby_id}}/invite
+Content-Type: application/json
+Authorization: Bearer {{access_token_1}}
+
+{
+  "inviteeId": "{{player_id_2}}"
+}
+
+> {%
+    client.test("Invite should succeed", function() {
+        client.assert(response.status === 200, "Should return 200 OK");
+    });
+%}
+
+### Player 2 checks notifications (should see lobby invite)
+GET {{baseUrl}}/api/notifications
+Authorization: Bearer {{access_token_2}}
+
+> {%
+    client.test("Should have lobby invite notification", function() {
+        let lobbyInvite = response.body.find(n => n.type === "LOBBY_INVITE");
+        client.assert(lobbyInvite !== undefined, "Should have lobby invite notification");
+        client.assert(lobbyInvite.requiresResponse === true, "Should require response");
+        client.assert(lobbyInvite.actionType === "ACCEPT_REJECT", "Should be accept/reject type");
+        
+        if (lobbyInvite) {
+            client.global.set("lobby_invite_notification_id", lobbyInvite.id);
+            client.log("Lobby Invite Notification ID: " + lobbyInvite.id);
+        }
+    });
+%}
+
+### Player 2 accepts the lobby invite notification (this should auto-join the lobby)
+POST {{baseUrl}}/api/notifications/{{lobby_invite_notification_id}}/accept
+Authorization: Bearer {{access_token_2}}
+
+> {%
+    client.test("Notification accept should succeed", function() {
+        client.assert(response.status === 200, "Should return 200 OK");
+    });
+%}
+
+### Wait a moment for event processing
+# @no-log
+
+### Verify Player 2 was auto-joined to the lobby
+GET {{baseUrl}}/api/lobbies/{{invite_lobby_id}}
+Authorization: Bearer {{access_token_1}}
+
+> {%
+    client.test("Player 2 should be in the lobby", function() {
+        client.assert(response.body.currentPlayerCount === 2, "Should have 2 players");
+        
+        let player2InLobby = response.body.participants.find(p => p.playerId === "{{player_id_2}}");
+        client.assert(player2InLobby !== undefined, "Player 2 should be in participants");
+        client.log("Player 2 successfully auto-joined the lobby!");
+    });
+%}
+
+### Both players mark ready
+POST {{baseUrl}}/api/lobbies/{{invite_lobby_id}}/ready
+Authorization: Bearer {{access_token_1}}
+
+###
+POST {{baseUrl}}/api/lobbies/{{invite_lobby_id}}/ready
+Authorization: Bearer {{access_token_2}}
+
+### Check lobby is ready to start
+GET {{baseUrl}}/api/lobbies/{{invite_lobby_id}}
+
+> {%
+    client.test("Lobby should be ready", function() {
+        client.assert(response.body.status === "READY", "Lobby status should be READY");
+    });
+%}
