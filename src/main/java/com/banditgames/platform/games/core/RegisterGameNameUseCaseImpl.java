@@ -23,15 +23,12 @@ public class RegisterGameNameUseCaseImpl implements RegisterGameNameUseCase {
     
     @Override
     public GameId registerGameName(RegisterGameNameCommand command) {
-        // Check if game name already exists
         if (loadGamePort.loadGameByName(command.name()).isPresent()) {
             throw new IllegalStateException("Game with name '" + command.name() + "' already exists");
         }
         
-        // Create game with minimal info
         Game game = Game.registerName(command.name(), command.backendUrl(), command.genre());
         
-        // Save game
         saveGamePorts.forEach(port -> port.saveGame(game));
         game.commitEvents();
         

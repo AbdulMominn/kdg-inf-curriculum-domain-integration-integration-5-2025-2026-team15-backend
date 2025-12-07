@@ -140,7 +140,6 @@ public class Game {
         this.thumbnailUrl = pictureUrl;
         this.achievements = new ArrayList<>(achievements);
         
-        // Update configuration with frontend URL (preserve backend URL if exists)
         if (this.configuration != null) {
             this.configuration = new GameConfiguration(
                 frontendUrl,
