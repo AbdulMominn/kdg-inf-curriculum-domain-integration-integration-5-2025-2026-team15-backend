@@ -41,6 +41,10 @@ Authorization: Bearer {{access_token_1}}
   "email": "player1@example.com"
 }
 
+> {%
+    client.global.set("player_id_1", response.body.playerId);
+%}
+
 ### Create Player 2
 POST {{baseUrl}}/api/players
 Content-Type: application/json
@@ -50,6 +54,10 @@ Authorization: Bearer {{access_token_2}}
   "username": "{{username2}}",
   "email": "player2@example.com"
 }
+
+> {%
+    client.global.set("player_id_2", response.body.playerId);
+%}
 
 ### Create Player 3
 POST {{baseUrl}}/api/players
@@ -66,6 +74,7 @@ Content-Type: application/json
 
 ### Get all players
 GET {{baseUrl}}/api/players
+Authorization: Bearer {{access_token_1}}
 
 ###############################################
 # 3. GET PLAYER BY ID

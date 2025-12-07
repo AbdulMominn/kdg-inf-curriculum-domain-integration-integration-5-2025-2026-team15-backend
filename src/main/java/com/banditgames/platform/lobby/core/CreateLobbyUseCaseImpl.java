@@ -10,16 +10,18 @@ import com.banditgames.platform.lobby.port.out.SaveLobbyPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @Transactional
 public class CreateLobbyUseCaseImpl implements CreateLobbyUseCase {
     
-    private final SaveLobbyPort saveLobbyPort;
+    private final List<SaveLobbyPort> saveLobbyPorts;
     private final LoadGameMetadataPort loadGameMetadataPort;
     
-    public CreateLobbyUseCaseImpl(SaveLobbyPort saveLobbyPort,
+    public CreateLobbyUseCaseImpl(List<SaveLobbyPort> saveLobbyPorts,
                                  LoadGameMetadataPort loadGameMetadataPort) {
-        this.saveLobbyPort = saveLobbyPort;
+        this.saveLobbyPorts = saveLobbyPorts;
         this.loadGameMetadataPort = loadGameMetadataPort;
     }
     
@@ -47,7 +49,9 @@ public class CreateLobbyUseCaseImpl implements CreateLobbyUseCase {
             30
         );
         
-        saveLobbyPort.saveLobby(lobby);
+        saveLobbyPorts.forEach(port -> port.saveLobby(lobby));
+        
+        lobby.commitEvents();
         
         return lobby.getId();
     }

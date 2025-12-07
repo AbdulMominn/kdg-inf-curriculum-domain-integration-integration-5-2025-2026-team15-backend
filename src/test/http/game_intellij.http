@@ -73,7 +73,7 @@ Authorization: Bearer {{access_token_1}}
 # @name createGame
 POST {{baseUrl}}/api/games
 Content-Type: application/json
-#Authorization: Bearer {{admin_token}}
+Authorization: Bearer {{access_token_1}}
 
 {
   "name": "Chess 2",

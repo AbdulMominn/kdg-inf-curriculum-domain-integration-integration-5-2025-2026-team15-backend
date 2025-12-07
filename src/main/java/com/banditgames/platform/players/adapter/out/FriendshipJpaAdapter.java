@@ -8,6 +8,8 @@ import com.banditgames.platform.players.port.out.SaveFriendshipPort;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Component
 public class FriendshipJpaAdapter implements LoadFriendshipPort, SaveFriendshipPort {
@@ -24,6 +26,12 @@ public class FriendshipJpaAdapter implements LoadFriendshipPort, SaveFriendshipP
             .stream()
             .map(this::toDomain)
             .toList();
+    }
+    
+    @Override
+    public Optional<Friendship> loadFriendship(UUID friendshipId) {
+        return friendshipRepository.findById(friendshipId)
+            .map(this::toDomain);
     }
     
     @Override

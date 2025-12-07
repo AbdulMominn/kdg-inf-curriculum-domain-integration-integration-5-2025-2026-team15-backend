@@ -5,6 +5,7 @@ import com.banditgames.platform.games.domain.GameId;
 import com.banditgames.platform.lobby.adapter.in.dto.LobbyDto;
 import com.banditgames.platform.lobby.adapter.in.mapper.LobbyDtoMapper;
 import com.banditgames.platform.lobby.adapter.in.request.CreateLobbyRequest;
+import com.banditgames.platform.lobby.adapter.in.request.InviteToLobbyRequest;
 import com.banditgames.platform.lobby.adapter.in.request.JoinLobbyRequest;
 import com.banditgames.platform.lobby.adapter.in.response.LobbyIdResponse;
 import com.banditgames.platform.lobby.domain.Lobby;
@@ -30,6 +31,7 @@ public class LobbyController {
     private final ToggleReadyUseCase toggleReadyUseCase;
     private final GetLobbyUseCase getLobbyUseCase;
     private final StartGameUseCase startGameUseCase;
+    private final InviteToLobbyUseCase inviteToLobbyUseCase;
     private final LobbyDtoMapper lobbyDtoMapper;
     
     public LobbyController(CreateLobbyUseCase createLobbyUseCase,
@@ -38,6 +40,7 @@ public class LobbyController {
                           ToggleReadyUseCase toggleReadyUseCase,
                           GetLobbyUseCase getLobbyUseCase,
                           StartGameUseCase startGameUseCase,
+                          InviteToLobbyUseCase inviteToLobbyUseCase,
                           LobbyDtoMapper lobbyDtoMapper) {
         this.createLobbyUseCase = createLobbyUseCase;
         this.joinLobbyUseCase = joinLobbyUseCase;
@@ -45,6 +48,7 @@ public class LobbyController {
         this.toggleReadyUseCase = toggleReadyUseCase;
         this.getLobbyUseCase = getLobbyUseCase;
         this.startGameUseCase = startGameUseCase;
+        this.inviteToLobbyUseCase = inviteToLobbyUseCase;
         this.lobbyDtoMapper = lobbyDtoMapper;
     }
     
@@ -98,6 +102,26 @@ public class LobbyController {
             displayName,
             request != null ? request.password() : null);
         joinLobbyUseCase.joinLobby(command);
+        
+        return ResponseEntity.ok().build();
+    }
+    
+    @PostMapping("/{lobbyId}/invite")
+    public ResponseEntity<Void> inviteToLobby(
+            @PathVariable String lobbyId,
+            @RequestBody InviteToLobbyRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        
+        String userId = jwt.getClaimAsString(StandardClaimNames.SUB);
+        PlayerId inviterId = PlayerId.of(userId);
+        PlayerId inviteeId = PlayerId.of(request.inviteeId());
+        
+        InviteToLobbyCommand command = new InviteToLobbyCommand(
+            LobbyId.of(lobbyId),
+            inviterId,
+            inviteeId
+        );
+        inviteToLobbyUseCase.inviteToLobby(command);
         
         return ResponseEntity.ok().build();
     }

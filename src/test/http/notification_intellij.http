@@ -1,0 +1,220 @@
+### Variables are defined in http-client.env.json
+### Test the complete notification flow: friend request -> notification -> accept -> notification
+
+###############################################
+# SETUP: AUTHENTICATION & PLAYERS
+###############################################
+
+### Get Access Token for Player 1
+# @name login1
+POST {{keycloakUrl}}/realms/banditgames/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id={{clientId}}&client_secret={{clientSecret}}&username={{username1}}&password=password123
+
+> {%
+    client.global.set("access_token_1", response.body.access_token);
+%}
+
+### Get Access Token for Player 2
+# @name login2
+POST {{keycloakUrl}}/realms/banditgames/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id={{clientId}}&client_secret={{clientSecret}}&username={{username2}}&password=password123
+
+> {%
+    client.global.set("access_token_2", response.body.access_token);
+%}
+
+###############################################
+# COMPLETE NOTIFICATION FLOW
+###############################################
+
+### 1. Player 1 sends friend request to Player 2
+# @name sendFriendRequest
+POST {{baseUrl}}/api/players/friends/request
+Content-Type: application/json
+Authorization: Bearer {{access_token_1}}
+
+{
+  "recipientId": "{{player_id_2}}"
+}
+
+> {%
+    client.global.set("friendship_id", response.body.friendshipId);
+    client.log("Friendship ID: " + response.body.friendshipId);
+%}
+
+### 2. Player 2 checks their notifications (should see friend request)
+# @name getNotificationsPlayer2
+GET {{baseUrl}}/api/notifications
+Authorization: Bearer {{access_token_2}}
+
+> {%
+    client.test("Should have notifications", function() {
+        client.assert(response.body.length > 0, "Should have at least one notification");
+    });
+    
+    let friendRequestNotif = response.body.find(n => n.type === "FRIEND_REQUEST");
+    if (friendRequestNotif) {
+        client.global.set("friend_request_notification_id", friendRequestNotif.id);
+        client.log("Friend Request Notification ID: " + friendRequestNotif.id);
+    }
+%}
+
+### 3. Player 2 checks unread notifications
+GET {{baseUrl}}/api/notifications/unread
+Authorization: Bearer {{access_token_2}}
+
+> {%
+    client.test("Should have unread notifications", function() {
+        client.assert(response.body.length > 0, "Should have unread notifications");
+    });
+    
+    client.test("Should be FRIEND_REQUEST type", function() {
+        let friendRequest = response.body.find(n => n.type === "FRIEND_REQUEST");
+        client.assert(friendRequest !== undefined, "Should have friend request notification");
+        client.assert(friendRequest.requiresResponse === true, "Should require response");
+        client.assert(friendRequest.actionType === "ACCEPT_REJECT", "Should be accept/reject type");
+    });
+%}
+
+### 4. Player 2 marks notification as read
+POST {{baseUrl}}/api/notifications/{{friend_request_notification_id}}/read
+Authorization: Bearer {{access_token_2}}
+
+### 5. Player 2 accepts the friend request notification
+POST {{baseUrl}}/api/notifications/{{friend_request_notification_id}}/accept
+Authorization: Bearer {{access_token_2}}
+
+### 6. Player 2 accepts the actual friendship
+POST {{baseUrl}}/api/players/friends/request/{{friendship_id}}/accept
+Authorization: Bearer {{access_token_2}}
+
+### 7. Player 1 checks their notifications (should see friend request accepted)
+# @name getNotificationsPlayer1
+GET {{baseUrl}}/api/notifications
+Authorization: Bearer {{access_token_1}}
+
+> {%
+    client.test("Player 1 should have notifications", function() {
+        client.assert(response.body.length > 0, "Should have at least one notification");
+    });
+    
+    let acceptedNotif = response.body.find(n => n.type === "FRIEND_REQUEST_ACCEPTED");
+    if (acceptedNotif) {
+        client.global.set("accepted_notification_id", acceptedNotif.id);
+        client.log("Accepted Notification ID: " + acceptedNotif.id);
+    }
+%}
+
+### 8. Player 1 checks unread notifications
+GET {{baseUrl}}/api/notifications/unread
+Authorization: Bearer {{access_token_1}}
+
+> {%
+    client.test("Should have unread accepted notification", function() {
+        let acceptedNotif = response.body.find(n => n.type === "FRIEND_REQUEST_ACCEPTED");
+        client.assert(acceptedNotif !== undefined, "Should have friend request accepted notification");
+        client.assert(acceptedNotif.requiresResponse === false, "Should not require response");
+        client.assert(acceptedNotif.actionType === "DISMISS_ONLY", "Should be dismiss only type");
+    });
+%}
+
+### 9. Player 1 dismisses the notification
+POST {{baseUrl}}/api/notifications/{{accepted_notification_id}}/dismiss
+Authorization: Bearer {{access_token_1}}
+
+### 10. Verify Player 1 has no more unread notifications
+GET {{baseUrl}}/api/notifications/unread
+Authorization: Bearer {{access_token_1}}
+
+> {%
+    client.test("Should have no unread notifications", function() {
+        client.assert(response.body.length === 0, "Should have no unread notifications");
+    });
+%}
+
+### 11. Verify both players are friends
+GET {{baseUrl}}/api/players/{{player_id_2}}/friends
+Authorization: Bearer {{access_token_1}}
+
+> {%
+    client.test("Should have Player 2 as friend", function() {
+        client.assert(response.body.length > 0, "Should have friends");
+    });
+%}
+
+###############################################
+# EDGE CASES & VALIDATION TESTS
+###############################################
+
+### Try to accept notification that doesn't belong to you (should fail)
+POST {{baseUrl}}/api/notifications/{{accepted_notification_id}}/accept
+Authorization: Bearer {{access_token_2}}
+
+### Try to reject already accepted notification (should fail)
+POST {{baseUrl}}/api/notifications/{{friend_request_notification_id}}/reject
+Authorization: Bearer {{access_token_2}}
+
+### Try to dismiss a notification that requires accept/reject (should work after it's accepted)
+GET {{baseUrl}}/api/notifications
+Authorization: Bearer {{access_token_2}}
+
+###############################################
+# REJECT FLOW TEST
+###############################################
+
+### Setup: Player 1 sends another friend request to Player 3
+# @name sendFriendRequest2
+POST {{baseUrl}}/api/players/friends/request
+Content-Type: application/json
+Authorization: Bearer {{access_token_1}}
+
+{
+  "recipientId": "{{playerId3}}"
+}
+
+> {%
+    client.global.set("friendship_id_2", response.body.friendshipId);
+%}
+
+### Player 3 gets notifications
+GET {{baseUrl}}/api/notifications
+Authorization: Bearer {{access_token_3}}
+
+> {%
+    let friendRequestNotif = response.body.find(n => n.type === "FRIEND_REQUEST");
+    if (friendRequestNotif) {
+        client.global.set("friend_request_notification_id_2", friendRequestNotif.id);
+    }
+%}
+
+### Player 3 rejects the notification
+POST {{baseUrl}}/api/notifications/{{friend_request_notification_id_2}}/reject
+Authorization: Bearer {{access_token_3}}
+
+### Player 3 rejects the friendship
+POST {{baseUrl}}/api/players/friends/request/{{friendship_id_2}}/reject
+Authorization: Bearer {{access_token_3}}
+
+### Verify Player 3 has no more unread notifications
+GET {{baseUrl}}/api/notifications/unread
+Authorization: Bearer {{access_token_3}}
+
+###############################################
+# CLEANUP & VERIFICATION
+###############################################
+
+### View all Player 1 notifications
+GET {{baseUrl}}/api/notifications
+Authorization: Bearer {{access_token_1}}
+
+### View all Player 2 notifications
+GET {{baseUrl}}/api/notifications
+Authorization: Bearer {{access_token_2}}
+
+### View all Player 3 notifications
+GET {{baseUrl}}/api/notifications
+Authorization: Bearer {{access_token_3}}

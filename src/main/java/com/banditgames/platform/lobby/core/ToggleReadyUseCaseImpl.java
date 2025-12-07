@@ -9,16 +9,18 @@ import com.banditgames.platform.lobby.port.out.SaveLobbyPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @Transactional
 public class ToggleReadyUseCaseImpl implements ToggleReadyUseCase {
     
     private final LoadLobbyPort loadLobbyPort;
-    private final SaveLobbyPort saveLobbyPort;
+    private final List<SaveLobbyPort> saveLobbyPorts;
     
-    public ToggleReadyUseCaseImpl(LoadLobbyPort loadLobbyPort, SaveLobbyPort saveLobbyPort) {
+    public ToggleReadyUseCaseImpl(LoadLobbyPort loadLobbyPort, List<SaveLobbyPort> saveLobbyPorts) {
         this.loadLobbyPort = loadLobbyPort;
-        this.saveLobbyPort = saveLobbyPort;
+        this.saveLobbyPorts = saveLobbyPorts;
     }
     
     @Override
@@ -28,6 +30,8 @@ public class ToggleReadyUseCaseImpl implements ToggleReadyUseCase {
         
         lobby.togglePlayerReady(command.playerId());
         
-        saveLobbyPort.saveLobby(lobby);
+        saveLobbyPorts.forEach(port -> port.saveLobby(lobby));
+        
+        lobby.commitEvents();
     }
 }

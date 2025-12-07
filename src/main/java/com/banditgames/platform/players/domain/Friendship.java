@@ -1,10 +1,15 @@
 package com.banditgames.platform.players.domain;
 
+import com.banditgames.platform.common.events.DomainEvent;
+import com.banditgames.platform.common.events.FriendRequestAcceptedEvent;
+import com.banditgames.platform.common.events.FriendRequestSentEvent;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
@@ -15,6 +20,8 @@ public class Friendship {
     private FriendshipStatus status;
     private Instant createdAt;
     private Instant respondedAt;
+    
+    private final List<DomainEvent> uncommittedEvents = new ArrayList<>();
 
     private Friendship(UUID requesterId, UUID recipientId) {
         this.id = UUID.randomUUID();
@@ -28,7 +35,13 @@ public class Friendship {
         if (requesterId.equals(recipientId)) {
             throw new IllegalArgumentException("Cannot send friend request to yourself");
         }
-        return new Friendship(requesterId, recipientId);
+        Friendship friendship = new Friendship(requesterId, recipientId);
+        friendship.uncommittedEvents.add(new FriendRequestSentEvent(
+            friendship.id,
+            friendship.requesterId,
+            friendship.recipientId
+        ));
+        return friendship;
     }
 
     public void accept(UUID acceptorId) {
@@ -40,6 +53,12 @@ public class Friendship {
         }
         this.status = FriendshipStatus.ACCEPTED;
         this.respondedAt = Instant.now();
+        
+        this.uncommittedEvents.add(new FriendRequestAcceptedEvent(
+            this.id,
+            this.requesterId,
+            this.recipientId
+        ));
     }
 
     public void reject() {
@@ -75,5 +94,13 @@ public class Friendship {
         friendship.createdAt = createdAt;
         friendship.respondedAt = respondedAt;
         return friendship;
+    }
+    
+    public List<DomainEvent> getUncommittedEvents() {
+        return new ArrayList<>(uncommittedEvents);
+    }
+    
+    public void commitEvents() {
+        uncommittedEvents.clear();
     }
 }
