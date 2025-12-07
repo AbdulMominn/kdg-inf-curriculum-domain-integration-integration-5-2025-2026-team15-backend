@@ -4,6 +4,7 @@ import com.banditgames.platform.games.adapter.in.dto.GameDto;
 import com.banditgames.platform.games.adapter.in.mapper.GameDtoMapper;
 import com.banditgames.platform.games.adapter.in.request.AddAchievementRequest;
 import com.banditgames.platform.games.adapter.in.request.CreateGameRequest;
+import com.banditgames.platform.games.adapter.in.request.RegisterGameNameRequest;
 import com.banditgames.platform.games.adapter.in.request.UpdateGameRequest;
 import com.banditgames.platform.games.adapter.in.response.AchievementIdResponse;
 import com.banditgames.platform.games.adapter.in.response.GameIdResponse;
@@ -26,6 +27,7 @@ import java.util.List;
 public class GameController {
 
     private final CreateGameUseCase createGameUseCase;
+    private final RegisterGameNameUseCase registerGameNameUseCase;
     private final UpdateGameUseCase updateGameUseCase;
     private final AddAchievementUseCase addAchievementUseCase;
     private final ActivateGameUseCase activateGameUseCase;
@@ -34,17 +36,34 @@ public class GameController {
 
     public GameController(
             CreateGameUseCase createGameUseCase,
+            RegisterGameNameUseCase registerGameNameUseCase,
             UpdateGameUseCase updateGameUseCase,
             AddAchievementUseCase addAchievementUseCase,
             ActivateGameUseCase activateGameUseCase,
             LoadGamePort loadGamePort,
             GameDtoMapper gameDtoMapper) {
         this.createGameUseCase = createGameUseCase;
+        this.registerGameNameUseCase = registerGameNameUseCase;
         this.updateGameUseCase = updateGameUseCase;
         this.addAchievementUseCase = addAchievementUseCase;
         this.activateGameUseCase = activateGameUseCase;
         this.loadGamePort = loadGamePort;
         this.gameDtoMapper = gameDtoMapper;
+    }
+    
+    @PostMapping("/register")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<GameIdResponse> registerGameName(@Valid @RequestBody RegisterGameNameRequest request) {
+        RegisterGameNameCommand command = new RegisterGameNameCommand(
+            request.name(),
+            request.backendUrl(),
+            Genre.valueOf(request.genre())
+        );
+        
+        GameId gameId = registerGameNameUseCase.registerGameName(command);
+        
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(new GameIdResponse(gameId.id().toString()));
     }
 
     @PostMapping

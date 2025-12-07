@@ -14,15 +14,15 @@ import lombok.Setter;
 @AllArgsConstructor
 public class GameConfigurationEmbeddable {
     
-    @Column(nullable = false)
-    private String gameUrl;
+    @Column(columnDefinition = "TEXT")
+    private String frontendUrl;
     
-    @Column(nullable = false)
+    @Column(columnDefinition = "TEXT")
+    private String backendUrl;
+    
     private int minPlayers;
     
-    @Column(nullable = false)
     private int maxPlayers;
     
-    @Column(nullable = false)
     private int estimatedPlayTime;
 }

@@ -53,10 +53,38 @@ public class Game {
         this.uncommittedEvents.add(new GameRegisteredEvent(
             id.id(),
             name,
-            configuration.getGameUrl(),
+            configuration.getFrontendUrl(),
             configuration.getMinPlayers(),
             configuration.getMaxPlayers()
         ));
+    }
+    
+    private Game(GameId id, String name, String backendUrl, Genre genre) {
+        this.id = id;
+        this.name = name;
+        this.author = null;
+        this.rules = null;
+        this.description = null;
+        this.thumbnailUrl = null;
+        this.images = new ArrayList<>();
+        this.tags = new HashSet<>();
+        this.estimatedPlaytimeMinutes = 0;
+        this.genre = genre;
+        this.achievements = new ArrayList<>();
+        this.configuration = backendUrl != null ? new GameConfiguration(null, backendUrl, 0, 0, 0, "INDEXED") : null;
+        this.active = false; // not active until fully registered
+        this.createdAt = Instant.now();
+        this.updatedAt = Instant.now();
+    }
+    
+    public static Game registerName(String name, String backendUrl, Genre genre) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Game name cannot be empty");
+        }
+        if (genre == null) {
+            throw new IllegalArgumentException("Game genre cannot be null");
+        }
+        return new Game(new GameId(), name, backendUrl, genre);
     }
 
     public Game(GameId id, String name, String author, String rules, String description, 
@@ -97,10 +125,43 @@ public class Game {
         this.uncommittedEvents.add(new GameUpdatedEvent(
             id.id(),
             name,
-            configuration.getGameUrl(),
+            configuration.getFrontendUrl(),
             configuration.getMinPlayers(),
             configuration.getMaxPlayers(),
             active
+        ));
+    }
+    
+    public void completeRegistration(String frontendUrl, String pictureUrl, List<Achievement> achievements) {
+        if (this.active) {
+            throw new IllegalStateException("Game is already fully registered");
+        }
+        
+        this.thumbnailUrl = pictureUrl;
+        this.achievements = new ArrayList<>(achievements);
+        
+        if (this.configuration != null) {
+            this.configuration = new GameConfiguration(
+                frontendUrl,
+                this.configuration.getBackendUrl(),
+                this.configuration.getMinPlayers(),
+                this.configuration.getMaxPlayers(),
+                this.configuration.getEstimatedPlayTime(),
+                this.configuration.getPlayerFieldMappingStrategy()
+            );
+        } else {
+            this.configuration = new GameConfiguration(frontendUrl, null, 0, 0, 0, "INDEXED");
+        }
+        
+        this.active = true;
+        this.updatedAt = Instant.now();
+        
+        this.uncommittedEvents.add(new GameRegisteredEvent(
+            id.id(),
+            name,
+            configuration.getFrontendUrl(),
+            configuration.getMinPlayers(),
+            configuration.getMaxPlayers()
         ));
     }
 
@@ -148,7 +209,7 @@ public class Game {
         this.uncommittedEvents.add(new GameUpdatedEvent(
             id.id(),
             name,
-            configuration.getGameUrl(),
+            configuration.getFrontendUrl(),
             configuration.getMinPlayers(),
             configuration.getMaxPlayers(),
             active
@@ -162,7 +223,7 @@ public class Game {
         this.uncommittedEvents.add(new GameUpdatedEvent(
             id.id(),
             name,
-            configuration.getGameUrl(),
+            configuration.getFrontendUrl(),
             configuration.getMinPlayers(),
             configuration.getMaxPlayers(),
             true
@@ -176,7 +237,7 @@ public class Game {
         this.uncommittedEvents.add(new GameUpdatedEvent(
             id.id(),
             name,
-            configuration.getGameUrl(),
+            configuration.getFrontendUrl(),
             configuration.getMinPlayers(),
             configuration.getMaxPlayers(),
             false

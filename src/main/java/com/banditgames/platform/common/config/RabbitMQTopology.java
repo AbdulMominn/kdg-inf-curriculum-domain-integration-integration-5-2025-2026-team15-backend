@@ -7,16 +7,18 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RabbitMQTopology {
     
-    public static final String GAME_EVENTS_EXCHANGE = "game.events";
+    public static final String GAME_EXCHANGE = "gameExchange";
     
     public static final String PLAYER_ACHIEVEMENTS_QUEUE = "player.achievements.queue";
+    public static final String GAME_REGISTERED_QUEUE = "game.registered.queue";
     
     public static final String ACHIEVEMENT_ACQUIRED_ROUTING_KEY = "achievement.acquired";
+    public static final String GAME_REGISTERED_ROUTING_KEY = "game.registered";
     
     @Bean
-    TopicExchange gameEventsExchange() {
+    TopicExchange gameExchange() {
         return ExchangeBuilder
-                .topicExchange(GAME_EVENTS_EXCHANGE)
+                .topicExchange(GAME_EXCHANGE)
                 .durable(true)
                 .build();
     }
@@ -29,10 +31,25 @@ public class RabbitMQTopology {
     }
     
     @Bean
-    Binding bindPlayerAchievementsToGameEventsExchange() {
+    Queue gameRegisteredQueue() {
+        return QueueBuilder
+                .durable(GAME_REGISTERED_QUEUE)
+                .build();
+    }
+    
+    @Bean
+    Binding bindPlayerAchievementsToGameExchange() {
         return BindingBuilder
                 .bind(playerAchievementsQueue())
-                .to(gameEventsExchange())
+                .to(gameExchange())
                 .with(ACHIEVEMENT_ACQUIRED_ROUTING_KEY);
+    }
+    
+    @Bean
+    Binding bindGameRegisteredToGameExchange() {
+        return BindingBuilder
+                .bind(gameRegisteredQueue())
+                .to(gameExchange())
+                .with(GAME_REGISTERED_ROUTING_KEY);
     }
 }

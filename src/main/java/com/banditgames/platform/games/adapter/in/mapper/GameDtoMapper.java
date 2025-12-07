@@ -24,7 +24,7 @@ public class GameDtoMapper {
             game.getImages(),
             game.getTags(),
             game.getEstimatedPlaytimeMinutes(),
-            game.getGenre().name(),
+            game.getGenre() != null ? game.getGenre().name() : null,
             toAchievementDtos(game.getAchievements()),
             toConfigurationDto(game.getConfiguration()),
             game.isActive(),
@@ -51,7 +51,7 @@ public class GameDtoMapper {
 
     private GameConfigurationDto toConfigurationDto(GameConfiguration configuration) {
         return new GameConfigurationDto(
-            configuration.getGameUrl(),
+            configuration.getFrontendUrl(),
             configuration.getMinPlayers(),
             configuration.getMaxPlayers(),
             configuration.getEstimatedPlayTime()
