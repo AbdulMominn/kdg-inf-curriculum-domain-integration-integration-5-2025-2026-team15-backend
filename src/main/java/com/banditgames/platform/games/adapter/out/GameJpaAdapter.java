@@ -69,7 +69,7 @@ public class GameJpaAdapter implements LoadGamePort, SaveGamePort {
             .collect(Collectors.toList());
         
         GameConfiguration configuration = new GameConfiguration(
-            entity.getConfiguration().getGameUrl(),
+            entity.getConfiguration().getFrontendUrl(),
             entity.getConfiguration().getMinPlayers(),
             entity.getConfiguration().getMaxPlayers(),
             entity.getConfiguration().getEstimatedPlayTime()
@@ -120,7 +120,8 @@ public class GameJpaAdapter implements LoadGamePort, SaveGamePort {
         entity.setUpdatedAt(game.getUpdatedAt());
         
         GameConfigurationEmbeddable configEmbeddable = new GameConfigurationEmbeddable(
-            game.getConfiguration().getGameUrl(),
+            game.getConfiguration().getFrontendUrl(),
+            game.getConfiguration().getBackendUrl(),
             game.getConfiguration().getMinPlayers(),
             game.getConfiguration().getMaxPlayers(),
             game.getConfiguration().getEstimatedPlayTime()

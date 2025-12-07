@@ -1,4 +1,5 @@
 ### Variables are defined in http-client.env.json
+@environment = dev
 
 ###############################################
 # AUTHENTICATION
@@ -16,7 +17,56 @@ grant_type=password&client_id={{clientId}}&client_secret={{clientSecret}}&userna
 %}
 
 ###############################################
-# 1. CREATE GAME
+# 1. TWO-STEP GAME REGISTRATION FLOW
+###############################################
+
+### Step 1: Register game name
+# @name registerGameName
+POST {{baseUrl}}/api/games/register
+Content-Type: application/json
+Authorization: Bearer {{access_token_1}}
+
+{
+  "name": "Chess Masters",
+  "backendUrl": "http://localhost:8083",
+  "genre": "STRATEGY"
+}
+
+> {%
+    client.global.set("registered_game_id", response.body.gameId);
+    client.log("Registered game ID: " + response.body.gameId);
+%}
+
+### Step 2: Game backend publishes GameRegisteredEvent to RabbitMQ
+# This would be done by the game backend service, simulating it here with message details:
+# Exchange: gameExchange
+# Routing Key: game.registered
+# Queue: test.queue
+# Message body example:
+# {
+#   "registrationId": "{{registered_game_id}}",
+#   "frontendUrl": "http://localhost:3000/games/chess",
+#   "pictureUrl": "https://example.com/chess-picture.jpg",
+#   "availableAchievements": [
+#     {
+#       "code": "FIRST_WIN",
+#       "description": "Win your first chess game"
+#     },
+#     {
+#       "code": "CHECKMATE_MASTER",
+#       "description": "Achieve checkmate in under 20 moves"
+#     }
+#   ]
+# }
+
+### Step 3: Verify game registration was completed (check after a few seconds)
+# The GameRegisteredMessageListener should have consumed the event and completed registration
+GET {{baseUrl}}/api/games/{{registered_game_id}}
+Authorization: Bearer {{access_token_1}}
+
+
+###############################################
+# 2. CREATE GAME (OLD/DIRECT METHOD)
 ###############################################
 
 ### Create a new game
@@ -42,36 +92,36 @@ Content-Type: application/json
 %}
 
 ###############################################
-# 2. GET ALL GAMES
+# 3. GET ALL GAMES
 ###############################################
 
 ### Get all games
 GET {{baseUrl}}/api/games
-Authorization: Bearer {{access_token}}
+#Authorization: Bearer {{access_token}}
 
 ###############################################
-# 3. GET GAME BY ID
+# 4. GET GAME BY ID
 ###############################################
 
 ### Get game by ID (use ID from create response)
 GET {{baseUrl}}/api/games/{{created_game_id}}
 
 ###############################################
-# 4. GET ACTIVE GAMES
+# 5. GET ACTIVE GAMES
 ###############################################
 
 ### Get all active games
 GET {{baseUrl}}/api/games/active
 
 ###############################################
-# 5. GET GAMES BY GENRE
+# 6. GET GAMES BY GENRE
 ###############################################
 
 ### Get games by genre
 GET {{baseUrl}}/api/games/genre/STRATEGY
 
 ###############################################
-# 6. UPDATE GAME
+# 7. UPDATE GAME
 ###############################################
 
 ### Update game details
@@ -87,7 +137,7 @@ Authorization: Bearer {{admin_token}}
 }
 
 ###############################################
-# 7. ADD ACHIEVEMENT TO GAME
+# 8. ADD ACHIEVEMENT TO GAME
 ###############################################
 
 ### Add achievement to game
@@ -120,7 +170,7 @@ Authorization: Bearer {{admin_token}}
 }
 
 ###############################################
-# 8. DEACTIVATE GAME
+# 9. DEACTIVATE GAME
 ###############################################
 
 ### Deactivate game
@@ -131,7 +181,7 @@ Authorization: Bearer {{admin_token}}
 GET {{baseUrl}}/api/games/{{created_game_id}}
 
 ###############################################
-# 9. ACTIVATE GAME
+# 10. ACTIVATE GAME
 ###############################################
 
 ### Activate game

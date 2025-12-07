@@ -44,7 +44,7 @@ public class CreateLobbyUseCaseImpl implements CreateLobbyUseCase {
             command.hostPlayerId(),
             command.hostDisplayName(),
             settings,
-            30 // Default expiration: 30 minutes
+            30
         );
         
         saveLobbyPort.saveLobby(lobby);

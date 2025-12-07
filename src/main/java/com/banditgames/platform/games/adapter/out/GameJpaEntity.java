@@ -29,7 +29,7 @@ public class GameJpaEntity {
     @Column(columnDefinition = "TEXT")
     private String rules;
     
-    @Column(nullable = false, columnDefinition = "TEXT")
+    @Column(columnDefinition = "TEXT")
     private String description;
     
     private String thumbnailUrl;
@@ -44,11 +44,9 @@ public class GameJpaEntity {
     @Column(name = "tag")
     private Set<String> tags = new HashSet<>();
     
-    @Column(nullable = false)
     private int estimatedPlaytimeMinutes;
     
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private Genre genre;
     
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
