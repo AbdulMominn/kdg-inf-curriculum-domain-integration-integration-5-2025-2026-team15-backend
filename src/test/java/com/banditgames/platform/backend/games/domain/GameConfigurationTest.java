@@ -16,7 +16,7 @@ public class GameConfigurationTest {
 
         configuration.updateUrl("newUrl");
 
-        assertSame("newUrl", configuration.getGameUrl());
+        assertSame("newUrl", configuration.getFrontendUrl());
     }
 
     @Test
