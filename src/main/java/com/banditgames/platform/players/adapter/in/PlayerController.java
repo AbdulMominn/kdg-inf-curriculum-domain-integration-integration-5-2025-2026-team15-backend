@@ -74,6 +74,8 @@ public class PlayerController {
                 username,
                 email,
                 request.displayName(),
+                request.avatarUrl(),
+                request.bio(),
                 new PlayerSettings(
                         notificationsEnabled,
                         friendRequestsEnabled
@@ -139,7 +141,8 @@ public class PlayerController {
             @AuthenticationPrincipal Jwt jwt) {
         
         String userId = jwt.getClaimAsString(StandardClaimNames.SUB);
-        
+
+
         SendFriendRequestCommand command = new SendFriendRequestCommand(
             PlayerId.of(userId),
             PlayerId.of(request.recipientId())

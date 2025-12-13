@@ -78,8 +78,10 @@ public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
         return new Player(
             playerId,
             entity.getUsername(),
-            entity.getEmail(),
             entity.getDisplayName(),
+            entity.getEmail(),
+            entity.getAvatarUrl(),
+            entity.getBio(),
             stats,
             settings,
             achievements,
@@ -93,6 +95,8 @@ public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
         entity.setUsername(player.getUsername());
         entity.setDisplayName(player.getDisplayName());
         entity.setEmail(player.getEmail());
+        entity.setAvatarUrl(player.getAvatarUrl());
+        entity.setBio(player.getBio());
         
         entity.setGamesPlayed(player.getStats().getGamesPlayed());
         entity.setWins(player.getStats().getWins());

@@ -7,6 +7,8 @@ public record PlayerDto(
     String id,
     String username,
     String displayName,
+    String avatarUrl,
+    String bio,
     String email,
     PlayerStatsDto stats,
     PlayerSettingsDto settings,
