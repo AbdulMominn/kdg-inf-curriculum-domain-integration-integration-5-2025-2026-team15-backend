@@ -18,6 +18,8 @@ public class PlayerDtoMapper {
             player.getId().id().toString(),
             player.getUsername(),
             player.getDisplayName(),
+            player.getAvatarUrl(),
+            player.getBio(),
             player.getEmail(),
             toStatsDto(player),
             toSettingsDto(player),

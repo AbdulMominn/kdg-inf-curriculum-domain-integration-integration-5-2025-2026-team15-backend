@@ -36,10 +36,12 @@ public class CreatePlayerUseCaseImpl implements CreatePlayerUseCase {
         }
         
         Player player = new Player(
-            command.id(),
-            command.username(),
-            command.displayName(),
-            command.email(),
+                command.id(),
+                command.username(),
+                command.displayName(),
+                command.avatarUrl(),
+                command.bio(),
+                command.email(),
                 new PlayerSettings(
                         command.settings().isNotificationsEnabled(),
                         command.settings().isFriendRequestsEnabled()

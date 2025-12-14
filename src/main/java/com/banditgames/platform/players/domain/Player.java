@@ -32,10 +32,12 @@ public class Player {
         this.lastSeen = Instant.now();
     }
 
-    public Player(PlayerId id, String username, String displayName, String email, PlayerSettings settings) {
+    public Player(PlayerId id, String username, String displayName, String avatarUrl, String bio, String email, PlayerSettings settings) {
         this.id = id;
         this.username = username;
         this.displayName = displayName;
+        this.avatarUrl = avatarUrl;
+        this.bio = bio;
         this.email = email;
         this.settings = settings;
         this.stats = PlayerStats.initial();
@@ -43,6 +45,7 @@ public class Player {
         this.createdAt = Instant.now();
     }
 
+    // Momin(I) Added this adjust accordingly so that we don't have repetitive{code for the adapter}
     public Player(PlayerId id, String username, String email, String displayName,
                   PlayerStats stats, PlayerSettings settings, List<PlayerAchievement> achievements,
                   Instant createdAt, Instant lastSeen) {
@@ -50,6 +53,20 @@ public class Player {
         this.username = username;
         this.email = email;
         this.displayName = displayName;
+        this.stats = stats;
+        this.settings = settings;
+        this.achievements = new ArrayList<>(achievements);
+        this.createdAt = createdAt;
+        this.lastSeen = lastSeen;
+    }
+
+    public Player(PlayerId id, String username, String displayName, String email, String avatarUrl, String bio, PlayerStats stats, PlayerSettings settings, List<PlayerAchievement> achievements, Instant createdAt, Instant lastSeen) {
+        this.id = id;
+        this.username = username;
+        this.displayName = displayName;
+        this.email = email;
+        this.avatarUrl = avatarUrl;
+        this.bio = bio;
         this.stats = stats;
         this.settings = settings;
         this.achievements = new ArrayList<>(achievements);

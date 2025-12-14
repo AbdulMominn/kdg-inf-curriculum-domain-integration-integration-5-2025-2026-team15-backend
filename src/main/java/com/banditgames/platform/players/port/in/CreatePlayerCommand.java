@@ -8,6 +8,8 @@ public record CreatePlayerCommand(
     String username,
     String email,
     String displayName,
+    String avatarUrl,
+    String bio,
     PlayerSettings settings
 ) {
 }
