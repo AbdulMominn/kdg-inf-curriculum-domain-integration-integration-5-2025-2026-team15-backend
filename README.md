@@ -207,10 +207,12 @@ Test files are located in `src/test/http/`:
 - `GET /api/players/{playerId}` - Get player by ID
 - `GET /api/players/username/{username}` - Get player by username
 - `GET /api/players/me` - Get current authenticated player (authenticated)
+- `GET /api/players/me/friend-requests` - Get friend requests for current authenticated player (authenticated)
 - `GET /api/players/{playerId}/friends` - Get player's friends list
 - `POST /api/players/friends/request` - Send friend request (authenticated)
 - `POST /api/players/friends/request/{friendshipId}/accept` - Accept friend request (authenticated)
 - `POST /api/players/friends/request/{friendshipId}/reject` - Reject friend request (authenticated)
+- `DELETE /api/players/me/friends/{friendId}` - Remove friend (authenticated)
 
 ### Games
 - `POST /api/games/register` - Register game

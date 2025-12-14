@@ -52,6 +52,13 @@ public class GameJpaAdapter implements LoadGamePort, SaveGamePort {
             .map(this::toDomain)
             .collect(Collectors.toList());
     }
+
+    @Override
+    public List<Game> searchGamesByName(String query) {
+        return gameRepository.findByNameContainingIgnoreCase(query).stream()
+            .map(this::toDomain)
+            .collect(Collectors.toList());
+    }
     
     @Override
     public Game saveGame(Game game) {
