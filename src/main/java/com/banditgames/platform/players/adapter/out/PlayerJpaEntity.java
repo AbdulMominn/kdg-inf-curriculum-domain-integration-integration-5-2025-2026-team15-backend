@@ -21,8 +21,15 @@ public class PlayerJpaEntity {
     
     @Column(nullable = false, unique = true)
     private String username;
-    
+
+    @Column(nullable = false)
     private String displayName;
+
+    @Column(nullable = false)
+    private String avatarUrl;
+
+    @Column(nullable = false)
+    private String bio;
     
     @Column(nullable = false, unique = true)
     private String email;

@@ -89,11 +89,16 @@ public class PlayerController {
             : true;
 
         CreatePlayerCommand command = new CreatePlayerCommand(
-            PlayerId.of(userId),
-            username,
-            email,
-            request.displayName(),
-            new PlayerSettings(notificationsEnabled, friendRequestsEnabled)
+                PlayerId.of(userId),
+                username,
+                email,
+                request.displayName(),
+                request.avatarUrl(),
+                request.bio(),
+                new PlayerSettings(
+                        notificationsEnabled,
+                        friendRequestsEnabled
+                )
         );
 
         PlayerId playerId = createPlayerUseCase.createPlayer(command);

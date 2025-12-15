@@ -10,6 +10,8 @@ import jakarta.validation.constraints.Size;
 public record CreatePlayerRequest(
 
         String displayName,
+        String avatarUrl,
+        String bio,
         FirstLoginDto notificationSettings
 
 ) {}
