@@ -12,4 +12,5 @@ public interface LoadGamePort {
     List<Game> loadAllGames();
     List<Game> loadActiveGames();
     List<Game> loadGamesByGenre(String genre);
+    List<Game> searchGamesByName(String query);
 }

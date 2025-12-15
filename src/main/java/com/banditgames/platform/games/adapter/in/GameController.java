@@ -32,6 +32,7 @@ public class GameController {
     private final AddAchievementUseCase addAchievementUseCase;
     private final ActivateGameUseCase activateGameUseCase;
     private final LoadGamePort loadGamePort;
+    private final SearchGamesUseCase searchGamesUseCase;
     private final GameDtoMapper gameDtoMapper;
 
     public GameController(
@@ -41,6 +42,7 @@ public class GameController {
             AddAchievementUseCase addAchievementUseCase,
             ActivateGameUseCase activateGameUseCase,
             LoadGamePort loadGamePort,
+            SearchGamesUseCase searchGamesUseCase,
             GameDtoMapper gameDtoMapper) {
         this.createGameUseCase = createGameUseCase;
         this.registerGameNameUseCase = registerGameNameUseCase;
@@ -48,6 +50,7 @@ public class GameController {
         this.addAchievementUseCase = addAchievementUseCase;
         this.activateGameUseCase = activateGameUseCase;
         this.loadGamePort = loadGamePort;
+        this.searchGamesUseCase = searchGamesUseCase;
         this.gameDtoMapper = gameDtoMapper;
     }
     
@@ -171,6 +174,15 @@ public class GameController {
     @GetMapping("/genre/{genre}")
     public ResponseEntity<List<GameDto>> getGamesByGenre(@PathVariable String genre) {
         List<GameDto> games = loadGamePort.loadGamesByGenre(genre).stream()
+            .map(gameDtoMapper::toDto)
+            .toList();
+
+        return ResponseEntity.ok(games);
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<GameDto>> searchGames(@RequestParam(name = "query") String query) {
+        List<GameDto> games = searchGamesUseCase.searchGames(query).stream()
             .map(gameDtoMapper::toDto)
             .toList();
 

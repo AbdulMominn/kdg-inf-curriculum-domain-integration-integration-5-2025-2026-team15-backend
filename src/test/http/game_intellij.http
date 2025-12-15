@@ -300,3 +300,11 @@ GET {{baseUrl}}/api/games/genre/ACTION
 
 ###
 GET {{baseUrl}}/api/games/genre/CARD
+
+###############################################
+# 11. SEARCH GAMES
+###############################################
+
+### Search games by name
+GET {{baseUrl}}/api/games/search?query=chess
+# Optional: Authorization: Bearer {{access_token_1}}

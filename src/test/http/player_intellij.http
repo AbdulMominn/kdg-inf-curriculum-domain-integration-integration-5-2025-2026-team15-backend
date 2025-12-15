@@ -98,6 +98,55 @@ GET {{baseUrl}}/api/players/username/{{username1}}
 GET {{baseUrl}}/api/players/me
 Authorization: Bearer {{access_token_1}}
 
+### Add favorite game for current player
+POST {{baseUrl}}/api/players/me/favorites/{{created_game_id}}
+Authorization: Bearer {{access_token_1}}
+
+### Verify favorite added (get profile)
+GET {{baseUrl}}/api/players/me
+Authorization: Bearer {{access_token_1}}
+
+### Remove favorite game for current player
+DELETE {{baseUrl}}/api/players/me/favorites/{{created_game_id}}
+Authorization: Bearer {{access_token_1}}
+
+### Verify favorite removed (get profile)
+GET {{baseUrl}}/api/players/me
+Authorization: Bearer {{access_token_1}}
+
+###############################################
+# 7. FRIENDS
+###############################################
+
+### Send friend request (player1 -> player2)
+POST {{baseUrl}}/api/players/friends/request
+Content-Type: application/json
+Authorization: Bearer {{access_token_1}}
+
+{
+  "recipientId": "{{player_id_2}}"
+}
+
+> {%
+    client.global.set("friendship_id", response.body.friendshipId);
+%}
+
+### Accept friend request (player2)
+POST {{baseUrl}}/api/players/friends/request/{{friendship_id}}/accept
+Authorization: Bearer {{access_token_2}}
+
+### Verify friendship (player1 friends list)
+GET {{baseUrl}}/api/players/{{player_id_1}}/friends
+Authorization: Bearer {{access_token_1}}
+
+### Remove friend (player1 removes player2)
+DELETE {{baseUrl}}/api/players/me/friends/{{player_id_2}}
+Authorization: Bearer {{access_token_1}}
+
+### Verify removal (player1 friends list)
+GET {{baseUrl}}/api/players/{{player_id_1}}/friends
+Authorization: Bearer {{access_token_1}}
+
 ### Try to get current player without auth (should fail)
 GET {{baseUrl}}/api/players/me
 

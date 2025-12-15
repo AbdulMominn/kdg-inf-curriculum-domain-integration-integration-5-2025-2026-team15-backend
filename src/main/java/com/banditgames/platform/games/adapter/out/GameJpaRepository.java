@@ -13,4 +13,5 @@ public interface GameJpaRepository extends JpaRepository<GameJpaEntity, UUID> {
     Optional<GameJpaEntity> findByName(String name);
     List<GameJpaEntity> findByActive(boolean active);
     List<GameJpaEntity> findByGenre(Genre genre);
+    List<GameJpaEntity> findByNameContainingIgnoreCase(String name);
 }
