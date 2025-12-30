@@ -12,11 +12,13 @@ import java.util.UUID;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record TicTacToeGameEndedMessage(
     String game_id,
-    String result,
-    UUID winner_player_id,
-    String winner_player_name,
-    UUID loser_player_id,
-    String loser_player_name,
+    List<List<String>> board,
+    String winner,
+    UUID winner_id,
+    UUID loser_id,
+    UUID main_player_id,
+    UUID challenger_player_id,
+    boolean tie,
     List<AchievementUnlocked> achievements,
     String message_type,
     Instant timestamp

@@ -78,8 +78,7 @@ public class Player {
 
     public void unlockAchievement(PlayerAchievement achievement) {
         boolean alreadyUnlocked = achievements.stream()
-            .anyMatch(a -> a.getAchievementType().equals(achievement.getAchievementType()) 
-                        && a.getGameId().equals(achievement.getGameId()));
+            .anyMatch(a -> a.getAchievementType().equals(achievement.getAchievementType()));
         
         if (!alreadyUnlocked) {
             this.achievements.add(achievement);

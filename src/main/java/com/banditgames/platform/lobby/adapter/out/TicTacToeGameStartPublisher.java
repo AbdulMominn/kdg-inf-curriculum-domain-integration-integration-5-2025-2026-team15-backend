@@ -50,24 +50,20 @@ public class TicTacToeGameStartPublisher {
             Map<String, Object> options = lobby.getSettings().getGameOptions();
             boolean vsCpu = options.getOrDefault("vsCpu", false).equals(true);
             String cpuSkill = options.getOrDefault("cpuSkill", "EASY").toString();
+            String onlinePick = options.getOrDefault("onlinePick", "online").toString().toLowerCase();
+            String playerMark = options.getOrDefault("playerMark", "X").toString();
             
             // Build event payload (send as object so Jackson serializes it as JSON object)
             Map<String, Object> eventPayload = new HashMap<>();
             eventPayload.put("game_id", gameSessionId);
+            eventPayload.put("vs_cpu", vsCpu);
+            eventPayload.put("player_mark", playerMark);
+            eventPayload.put("cpu_skill", cpuSkill.toLowerCase());
+            eventPayload.put("online_pick", onlinePick);
             eventPayload.put("X_player_id", playerX.getPlayerId().id().toString());
             eventPayload.put("X_player_name", playerX.getDisplayName());
             eventPayload.put("O_player_id", playerO.getPlayerId().id().toString());
             eventPayload.put("O_player_name", playerO.getDisplayName());
-            eventPayload.put("vs_cpu", vsCpu);
-            // normalize cpu skill to lower-case to match game service validation ('easy'|'medium'|'hard')
-            eventPayload.put("cpu_skill", cpuSkill.toLowerCase());
-            
-            // For single player mode, determine which player is human
-            if (vsCpu) {
-                // If only one real player, they should be marked with player_mark
-                String playerMark = options.getOrDefault("playerMark", "X").toString();
-                eventPayload.put("player_mark", playerMark);
-            }
             
             log.info("Publishing game.start event for Tic-Tac-Toe session: {}", gameSessionId);
             log.debug("Event payload: {}", eventPayload);

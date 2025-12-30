@@ -38,7 +38,7 @@ Content-Type: application/json
 Authorization: Bearer {{access_token_1}}
 
 {
-  "name": "Tic-Tac-To",
+  "name": "Tic-Tac-Toe",
   "backendUrl": "http://localhost:8083",
   "genre": "PUZZLE"
 }
