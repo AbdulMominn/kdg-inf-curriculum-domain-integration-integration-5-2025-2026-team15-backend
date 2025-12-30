@@ -2,6 +2,7 @@ package com.banditgames.platform.lobby.adapter.in.dto;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 public record LobbyDto(
     String id,
@@ -16,5 +17,8 @@ public record LobbyDto(
     String aiDifficulty,
     List<LobbyParticipantDto> participants,
     Instant createdAt,
-    Instant expiresAt
+    Instant expiresAt,
+    String gameSessionId,
+    Map<String, String> playerGameUrls,
+    String winnerPlayerId
 ) {}

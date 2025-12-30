@@ -9,7 +9,9 @@ import lombok.Getter;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Getter
@@ -23,6 +25,8 @@ public class Lobby {
     private final Instant expiresAt;
     private LobbyStatus status;
     private String gameSessionId;
+    private Map<PlayerId, String> playerGameUrls;
+    private PlayerId winnerPlayerId;
     
     private final List<DomainEvent> uncommittedEvents = new ArrayList<>();
     
@@ -36,6 +40,7 @@ public class Lobby {
         this.createdAt = createdAt;
         this.expiresAt = expiresAt;
         this.status = LobbyStatus.WAITING;
+        this.playerGameUrls = new HashMap<>();
     }
     
     public static Lobby create(GameId gameId, PlayerId hostPlayerId, String hostDisplayName,
@@ -63,6 +68,7 @@ public class Lobby {
         this.createdAt = createdAt;
         this.expiresAt = expiresAt;
         this.gameSessionId = null;
+        this.playerGameUrls = new HashMap<>();
     }
     
     public Lobby(LobbyId id, GameId gameId, PlayerId hostPlayerId, LobbySettings settings,
@@ -77,6 +83,24 @@ public class Lobby {
         this.createdAt = createdAt;
         this.expiresAt = expiresAt;
         this.gameSessionId = gameSessionId;
+        this.playerGameUrls = new HashMap<>();
+    }
+    
+    public Lobby(LobbyId id, GameId gameId, PlayerId hostPlayerId, LobbySettings settings,
+                 List<LobbyParticipant> participants, LobbyStatus status,
+                 Instant createdAt, Instant expiresAt, String gameSessionId, 
+                 Map<PlayerId, String> playerGameUrls, PlayerId winnerPlayerId) {
+        this.id = id;
+        this.gameId = gameId;
+        this.hostPlayerId = hostPlayerId;
+        this.settings = settings;
+        this.participants = new ArrayList<>(participants);
+        this.status = status;
+        this.createdAt = createdAt;
+        this.expiresAt = expiresAt;
+        this.gameSessionId = gameSessionId;
+        this.playerGameUrls = playerGameUrls != null ? new HashMap<>(playerGameUrls) : new HashMap<>();
+        this.winnerPlayerId = winnerPlayerId;
     }
     
     public void addParticipant(PlayerId playerId, String displayName, String teamAssignment) {
@@ -163,6 +187,46 @@ public class Lobby {
             throw new InvalidLobbyStateException("Can only mark game as started from STARTING state");
         }
         this.status = LobbyStatus.IN_GAME;
+    }
+
+    /**
+     * Force the lobby into IN_GAME state. Use when an external game service
+     * has indicated the game has started but the lobby isn't in STARTING state
+     * (e.g. due to race conditions or out-of-band events).
+     */
+    public void markGameStartedForce() {
+        this.status = LobbyStatus.IN_GAME;
+    }
+    
+    public void setPlayerGameUrl(PlayerId playerId, String gameUrl) {
+        if (!isParticipant(playerId)) {
+            throw new PlayerNotInLobbyException(playerId.id());
+        }
+        this.playerGameUrls.put(playerId, gameUrl);
+    }
+    
+    public void setPlayerGameUrls(Map<PlayerId, String> playerGameUrls) {
+        this.playerGameUrls = new HashMap<>(playerGameUrls);
+    }
+    
+    public Optional<String> getPlayerGameUrl(PlayerId playerId) {
+        return Optional.ofNullable(playerGameUrls.get(playerId));
+    }
+    
+    public void markGameEnded(PlayerId winnerPlayerId) {
+        if (this.status != LobbyStatus.IN_GAME) {
+            throw new InvalidLobbyStateException("Can only mark game as ended from IN_GAME state");
+        }
+        this.winnerPlayerId = winnerPlayerId;
+        this.status = LobbyStatus.FINISHED;
+    }
+    
+    public void markGameEndedAsTie() {
+        if (this.status != LobbyStatus.IN_GAME) {
+            throw new InvalidLobbyStateException("Can only mark game as ended from IN_GAME state");
+        }
+        this.winnerPlayerId = null;
+        this.status = LobbyStatus.FINISHED;
     }
     
     public void cancel() {

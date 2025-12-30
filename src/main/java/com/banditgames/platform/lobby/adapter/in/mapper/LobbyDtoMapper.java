@@ -9,6 +9,7 @@ import com.banditgames.platform.lobby.port.out.LoadGameMetadataPort;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Component
@@ -24,6 +25,14 @@ public class LobbyDtoMapper {
         GameMetadata gameMetadata = loadGameMetadataPort.loadGameMetadata(lobby.getGameId())
             .orElse(null);
         
+        Map<String, String> playerGameUrls = lobby.getPlayerGameUrls() != null
+            ? lobby.getPlayerGameUrls().entrySet().stream()
+                .collect(Collectors.toMap(
+                    e -> e.getKey().id().toString(),
+                    Map.Entry::getValue
+                ))
+            : Map.of();
+
         return new LobbyDto(
             lobby.getId().id().toString(),
             lobby.getGameId().id().toString(),
@@ -39,7 +48,10 @@ public class LobbyDtoMapper {
                 : null,
             toParticipantDtos(lobby.getParticipants()),
             lobby.getCreatedAt(),
-            lobby.getExpiresAt()
+            lobby.getExpiresAt(),
+            lobby.getGameSessionId(),
+            playerGameUrls,
+            lobby.getWinnerPlayerId() != null ? lobby.getWinnerPlayerId().id().toString() : null
         );
     }
     

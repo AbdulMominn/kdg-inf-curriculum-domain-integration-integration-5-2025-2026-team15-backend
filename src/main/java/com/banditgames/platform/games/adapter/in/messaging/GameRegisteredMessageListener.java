@@ -49,6 +49,15 @@ public class GameRegisteredMessageListener {
             completeGameRegistrationUseCase.completeRegistration(command);
             log.info("Successfully completed game registration for: {}", message.registrationId());
             
+        } catch (IllegalStateException e) {
+            // If the game is already fully registered, treat the message as consumed so it won't be retried
+            if (e.getMessage() != null && e.getMessage().contains("already fully registered")) {
+                log.debug("Ignoring GAME_REGISTERED for already-registered game {}: {}", message.registrationId(), e.getMessage());
+                return;
+            }
+            // Otherwise rethrow to fail the listener
+            log.error("Failed to process GAME_REGISTERED message for game: {}", message.registrationId(), e);
+            throw e;
         } catch (Exception e) {
             log.error("Failed to process GAME_REGISTERED message for game: {}", message.registrationId(), e);
             throw e;

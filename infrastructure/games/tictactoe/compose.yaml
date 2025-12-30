@@ -1,0 +1,89 @@
+services:
+  app_tictactoe_postgres:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: ${TICTACTOE_POSTGRES_DB}
+      POSTGRES_USER: ${TICTACTOE_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${TICTACTOE_POSTGRES_PASSWORD}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - '${TICTACTOE_POSTGRES_PORT}:5432'
+    volumes:
+      - tictactoe_postgres_data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${TICTACTOE_POSTGRES_USER} -d ${TICTACTOE_POSTGRES_DB}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    profiles:
+      - tictactoe
+      - all
+
+  app_tictactoe_api:
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team15/tictactoe-backend/api:latest
+    restart: always
+    ports:
+      - '${TICTACTOE_API_PORT}:8000'
+    environment:
+      GAME_REGISTRATION_ID: ${TICTACTOE_REGISTRATION_ID}
+      AI_SERVICE_URL: http://app_tictactoe_ai:8080
+      POSTGRES_HOST: app_tictactoe_postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${TICTACTOE_POSTGRES_DB}
+      POSTGRES_USER: ${TICTACTOE_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${TICTACTOE_POSTGRES_PASSWORD}
+      ML_API_URL: ${ML_API_URL:-http://localhost:8001}
+      RABBIT_HOST: app_rabbitmq
+      RABBIT_PORT: 5672
+      RABBIT_USER: ${RABBITMQ_USER}
+      RABBIT_PASSWORD: ${RABBITMQ_PASSWORD}
+    depends_on:
+      app_tictactoe_ai:
+        condition: service_started
+      app_tictactoe_postgres:
+        condition: service_healthy
+    profiles:
+      - tictactoe
+      - all
+
+  app_tictactoe_front:
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team15/tictactoe-backend/frontend:latest
+    restart: always    
+    ports:
+      - '${TICTACTOE_FRONT_PORT}:4173'      
+    environment:
+      VITE_API_PORT: 8000    
+    depends_on:
+      - app_tictactoe_api
+    profiles:
+      - tictactoe
+      - all
+
+  app_tictactoe_ai:
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team15/ai/tictactoe-ai
+    ports:
+      - '${TICTACTOE_AI_PORT}:8080'
+    profiles:
+      - tictactoe
+      - all
+
+  app_tictactoe_minio:
+    image: minio/minio
+    ports:
+      - '${TICTACTOE_MINIO_PORT}:9000'
+      - '${TICTACTOE_MINIO_CONSOLE_PORT}:9001'
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    command: server /data --console-address ":9001"
+    volumes:
+      - tictactoe_minio_data:/data
+    profiles:
+      - tictactoe
+      - all
+
+volumes:
+  tictactoe_postgres_data:
+  tictactoe_minio_data:

@@ -5,6 +5,7 @@ public enum LobbyStatus {
     READY,
     STARTING,
     IN_GAME,
+    FINISHED,
     CANCELLED,
     EXPIRED
 }

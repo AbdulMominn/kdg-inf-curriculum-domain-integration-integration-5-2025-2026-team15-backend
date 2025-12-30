@@ -97,7 +97,7 @@ Authorization: Bearer {{access_token_1}}
 
 ### Get all games
 GET {{baseUrl}}/api/games
-#Authorization: Bearer {{access_token}}
+Authorization: Bearer {{access_token_1}}
 
 ###############################################
 # 4. GET GAME BY ID

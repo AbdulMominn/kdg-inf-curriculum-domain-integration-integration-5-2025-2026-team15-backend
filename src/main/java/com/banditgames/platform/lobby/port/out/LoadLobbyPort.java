@@ -12,4 +12,5 @@ public interface LoadLobbyPort {
     Optional<Lobby> loadLobby(LobbyId lobbyId);
     Optional<Lobby> loadLobbyByPlayer(PlayerId playerId);
     List<Lobby> loadPublicLobbiesByGame(GameId gameId);
+    Optional<Lobby> loadLobbyByGameSessionId(String gameSessionId);
 }
