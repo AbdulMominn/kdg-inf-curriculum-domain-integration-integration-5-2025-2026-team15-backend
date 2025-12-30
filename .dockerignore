@@ -1,0 +1,17 @@
+.gradle/
+build/
+**/build/
+.gradle
+.gradle-cache
+.gradle-wrapper.jar
+.gradle/*
+*.iml
+.vscode/
+.idea/
+target/
+*.class
+*.jar
+*.war
+.git
+.gitignore
+infrastructure/

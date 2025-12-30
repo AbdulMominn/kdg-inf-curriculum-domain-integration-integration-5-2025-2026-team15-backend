@@ -29,7 +29,16 @@ Authorization: Bearer {{access_token_1}}
 {
   "name": "Chess Masters",
   "backendUrl": "http://localhost:8083",
-  "genre": "STRATEGY"
+  "genre": "STRATEGY",
+  "rules": "Standard chess rules. Two players, checkmate wins.",
+  "description": "A classic strategy game of chess with international rules.",
+  "images": [
+    "https://example.com/chess1.jpg",
+    "https://example.com/chess2.jpg"
+  ],
+  "minPlayers": 2,
+  "maxPlayers": 2,
+  "estimatedPlaytimeMinutes": 30
 }
 
 > {%

@@ -59,32 +59,35 @@ public class Game {
         ));
     }
     
-    private Game(GameId id, String name, String backendUrl, Genre genre) {
+    private Game(GameId id, String name, String backendUrl, Genre genre, String author, List<String> images, String rules, String description, int estimatedPlaytimeMinutes, int minPlayers, int maxPlayers) {
         this.id = id;
         this.name = name;
-        this.author = null;
-        this.rules = null;
-        this.description = null;
+        this.author = author;
+        this.rules = rules;
+        this.description = description;
         this.thumbnailUrl = null;
-        this.images = new ArrayList<>();
+        this.images = images != null ? new ArrayList<>(images) : new ArrayList<>();
         this.tags = new HashSet<>();
-        this.estimatedPlaytimeMinutes = 0;
+        this.estimatedPlaytimeMinutes = estimatedPlaytimeMinutes;
         this.genre = genre;
         this.achievements = new ArrayList<>();
-        this.configuration = backendUrl != null ? new GameConfiguration(null, backendUrl, 0, 0, 0, "INDEXED") : null;
+        this.configuration = backendUrl != null ? new GameConfiguration(null, backendUrl, minPlayers, maxPlayers, estimatedPlaytimeMinutes, "INDEXED") : null;
         this.active = false; // not active until fully registered
         this.createdAt = Instant.now();
         this.updatedAt = Instant.now();
     }
     
-    public static Game registerName(String name, String backendUrl, Genre genre) {
+    public static Game registerName(String name, String backendUrl, Genre genre, String author, List<String> images, String rules, String description, int estimatedPlaytimeMinutes, int minPlayers, int maxPlayers) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Game name cannot be empty");
         }
         if (genre == null) {
             throw new IllegalArgumentException("Game genre cannot be null");
         }
-        return new Game(new GameId(), name, backendUrl, genre);
+        if (minPlayers < 1 || maxPlayers < minPlayers) {
+            throw new IllegalArgumentException("Invalid player range");
+        }
+        return new Game(new GameId(), name, backendUrl, genre, author, images, rules, description, estimatedPlaytimeMinutes, minPlayers, maxPlayers);
     }
 
     public Game(GameId id, String name, String author, String rules, String description, 

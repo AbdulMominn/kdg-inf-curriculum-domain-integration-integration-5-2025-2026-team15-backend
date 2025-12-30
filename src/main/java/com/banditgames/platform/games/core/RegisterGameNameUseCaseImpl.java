@@ -27,7 +27,22 @@ public class RegisterGameNameUseCaseImpl implements RegisterGameNameUseCase {
             throw new IllegalStateException("Game with name '" + command.name() + "' already exists");
         }
         
-        Game game = Game.registerName(command.name(), command.backendUrl(), command.genre());
+        int minPlayers = command.minPlayers() != null ? command.minPlayers() : 1;
+        int maxPlayers = command.maxPlayers() != null ? command.maxPlayers() : 2;
+        int estimatedPlaytime = command.estimatedPlaytimeMinutes() != null ? command.estimatedPlaytimeMinutes() : 0;
+
+        Game game = Game.registerName(
+            command.name(),
+            command.backendUrl(),
+            command.genre(),
+            command.author(),
+            command.images(),
+            command.rules(),
+            command.description(),
+            estimatedPlaytime,
+            minPlayers,
+            maxPlayers
+        );
         
         saveGamePorts.forEach(port -> port.saveGame(game));
         game.commitEvents();
