@@ -56,11 +56,18 @@ public class GameController {
     
     @PostMapping("/register")
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<GameIdResponse> registerGameName(@Valid @RequestBody RegisterGameNameRequest request) {
+    public ResponseEntity<GameIdResponse> registerGameName(@Valid @RequestBody RegisterGameNameRequest request, java.security.Principal principal) {
         RegisterGameNameCommand command = new RegisterGameNameCommand(
             request.name(),
             request.backendUrl(),
-            Genre.valueOf(request.genre())
+            Genre.valueOf(request.genre()),
+            principal.getName(),
+            request.images(),
+            request.minPlayers(),
+            request.maxPlayers(),
+            request.estimatedPlaytimeMinutes(),
+            request.rules(),
+            request.description()
         );
         
         GameId gameId = registerGameNameUseCase.registerGameName(command);
