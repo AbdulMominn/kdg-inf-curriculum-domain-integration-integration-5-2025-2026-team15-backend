@@ -17,6 +17,9 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.oidc.StandardClaimNames;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashSet;
@@ -56,12 +59,12 @@ public class GameController {
     
     @PostMapping("/register")
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<GameIdResponse> registerGameName(@Valid @RequestBody RegisterGameNameRequest request, java.security.Principal principal) {
+    public ResponseEntity<GameIdResponse> registerGameName(@Valid @RequestBody RegisterGameNameRequest request, @AuthenticationPrincipal Jwt jwt) {
         RegisterGameNameCommand command = new RegisterGameNameCommand(
             request.name(),
             request.backendUrl(),
             Genre.valueOf(request.genre()),
-            principal.getName(),
+            jwt.getClaimAsString(StandardClaimNames.PREFERRED_USERNAME),
             request.images(),
             request.minPlayers(),
             request.maxPlayers(),
