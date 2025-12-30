@@ -278,17 +278,18 @@ Authorization: Bearer {{admin_token}}
 ### Create Card Game
 POST {{baseUrl}}/api/games
 Content-Type: application/json
-Authorization: Bearer {{admin_token}}
+Authorization: Bearer {{access_token_1}}
 
 {
   "name": "Poker Night",
   "description": "Texas Hold'em poker with friends and AI opponents.",
-  "thumbnailUrl": "https://example.com/poker-thumbnail.jpg",
+  "thumbnailUrl": "https://gldproducts.com/cdn/shop/articles/Poker_Rankings.jpg?v=1623183592",
   "genre": "CARD",
   "gameUrl": "https://games.example.com/poker",
   "minPlayers": 2,
   "maxPlayers": 8,
-  "estimatedPlayTime": 45
+  "estimatedPlayTime": 1,
+  "estimatedPlaytimeMinutes": 45
 }
 
 ###############################################

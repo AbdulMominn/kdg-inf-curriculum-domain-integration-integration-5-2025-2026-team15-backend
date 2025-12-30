@@ -10,7 +10,7 @@ COPY --chown=gradle:gradle . .
 RUN gradle bootJar --no-daemon -x test
 
 # Stage 2: runtime image
-FROM eclipse-temurin:17-jre
+FROM eclipse-temurin:21-jre
 
 WORKDIR /app
 # Copy the built jar from the builder stage

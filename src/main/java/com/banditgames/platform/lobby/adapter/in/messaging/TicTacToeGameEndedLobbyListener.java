@@ -30,8 +30,8 @@ public class TicTacToeGameEndedLobbyListener {
     @RabbitListener(queues = TICTACTOE_GAME_ENDED_LOBBY_QUEUE)
     @Transactional
     public void handleGameEnded(TicTacToeGameEndedMessage message) {
-        log.info("[Lobby Context] Received game.ended event for game session: {}, result: {}", 
-                 message.game_id(), message.result());
+        log.info("[Lobby Context] Received game.ended event for game session: {}, winner: {}, tie: {}", 
+                 message.game_id(), message.winner(), message.tie());
         
         try {
             // Find lobby by game session ID
@@ -40,18 +40,13 @@ public class TicTacToeGameEndedLobbyListener {
                     "Lobby not found for game session: " + message.game_id()));
             
             // Update lobby status based on game result
-            if ("TIE".equals(message.result())) {
+            if (message.tie()) {
                 lobby.markGameEndedAsTie();
-            } else if ("WIN".equals(message.result()) && message.winner_player_id() != null) {
-                PlayerId winnerId = new PlayerId(message.winner_player_id());
-                lobby.markGameEnded(winnerId);
-            } else if (message.winner_player_id() != null) {
-                // Some game services may publish winner id without a result field. Prefer explicit winner if present.
-                log.warn("Result field missing or null but winner_player_id present for session {}. Using winner id.", message.game_id());
-                PlayerId winnerId = new PlayerId(message.winner_player_id());
+            } else if (message.winner_id() != null) {
+                PlayerId winnerId = new PlayerId(message.winner_id());
                 lobby.markGameEnded(winnerId);
             } else {
-                log.warn("Unknown game result type: {}", message.result());
+                log.warn("Unknown game result for session {}: winner={}, tie={}", message.game_id(), message.winner(), message.tie());
                 lobby.markGameEndedAsTie();
             }
             

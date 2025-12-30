@@ -1,6 +1,6 @@
 services:
   app_platform_front:
-    image: ${PLATFORM_FRONT_IMAGE:-banditgames-frontend:latest}
+    image: ${PLATFORM_FRONT_IMAGE:-registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team15/frontend:latest}
     ports:
       - '${PLATFORM_FRONT_PORT}:80'
     restart: always

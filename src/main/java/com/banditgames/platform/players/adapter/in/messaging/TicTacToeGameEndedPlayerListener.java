@@ -36,21 +36,17 @@ public class TicTacToeGameEndedPlayerListener {
     @RabbitListener(queues = TICTACTOE_GAME_ENDED_PLAYER_QUEUE)
     @Transactional
     public void handleGameEnded(TicTacToeGameEndedMessage message) {
-        log.info("[Player Context] Received game.ended event for game session: {}, result: {}", 
-                 message.game_id(), message.result());
+        log.info("[Player Context] Received game.ended event for game session: {}, winner: {}, tie: {}", 
+                 message.game_id(), message.winner(), message.tie());
         
         try {
             // Update player stats based on game result
-            if ("TIE".equals(message.result())) {
+            if (message.tie()) {
                 updatePlayerStatsForTie(message);
-            } else if ("WIN".equals(message.result())) {
-                updatePlayerStatsForWin(message);
-            } else if (message.winner_player_id() != null) {
-                // If result string is missing but a winner id is present, treat as WIN
-                log.warn("Result field missing for session {} but winner provided; treating as WIN.", message.game_id());
+            } else if (message.winner() != null) {
                 updatePlayerStatsForWin(message);
             } else {
-                log.warn("Unknown or missing result for session {}: {}", message.game_id(), message.result());
+                log.warn("Unknown result for session {}: winner={}, tie={}", message.game_id(), message.winner(), message.tie());
             }
 
             // Process achievements
@@ -69,25 +65,25 @@ public class TicTacToeGameEndedPlayerListener {
     
     private void updatePlayerStatsForTie(TicTacToeGameEndedMessage message) {
         // Update both players with tie result
-        if (message.winner_player_id() != null) {
-            updatePlayerStats(new PlayerId(message.winner_player_id()), false, true);
+        if (message.main_player_id() != null) {
+            updatePlayerStats(new PlayerId(message.main_player_id()), false, true);
         }
-        if (message.loser_player_id() != null) {
-            updatePlayerStats(new PlayerId(message.loser_player_id()), false, true);
+        if (message.challenger_player_id() != null) {
+            updatePlayerStats(new PlayerId(message.challenger_player_id()), false, true);
         }
     }
     
     private void updatePlayerStatsForWin(TicTacToeGameEndedMessage message) {
         // Update winner stats
-        if (message.winner_player_id() != null) {
-            updatePlayerStats(new PlayerId(message.winner_player_id()), true, false);
-            log.info("[Player Context] Updated stats for winner {}", message.winner_player_id());
+        if (message.winner_id() != null) {
+            updatePlayerStats(new PlayerId(message.winner_id()), true, false);
+            log.info("[Player Context] Updated stats for winner {}", message.winner_id());
         }
         
         // Update loser stats
-        if (message.loser_player_id() != null) {
-            updatePlayerStats(new PlayerId(message.loser_player_id()), false, false);
-            log.info("[Player Context] Updated stats for loser {}", message.loser_player_id());
+        if (message.loser_id() != null) {
+            updatePlayerStats(new PlayerId(message.loser_id()), false, false);
+            log.info("[Player Context] Updated stats for loser {}", message.loser_id());
         }
     }
     
