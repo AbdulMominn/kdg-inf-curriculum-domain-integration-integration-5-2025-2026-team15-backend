@@ -1,5 +1,6 @@
 package com.banditgames.platform.lobby.core;
 
+import com.banditgames.platform.lobby.adapter.out.TicTacToeGameStartPublisher;
 import com.banditgames.platform.lobby.domain.GameMetadata;
 import com.banditgames.platform.lobby.domain.Lobby;
 import com.banditgames.platform.lobby.domain.LobbyParticipant;
@@ -26,16 +27,19 @@ public class StartGameUseCaseImpl implements StartGameUseCase {
     private final List<SaveLobbyPort> saveLobbyPorts;
     private final LoadGameMetadataPort loadGameMetadataPort;
     private final GameServicePort gameServicePort;
+    private final TicTacToeGameStartPublisher ticTacToeGameStartPublisher;
     
     public StartGameUseCaseImpl(
             LoadLobbyPort loadLobbyPort,
             List<SaveLobbyPort> saveLobbyPorts,
             LoadGameMetadataPort loadGameMetadataPort,
-            GameServicePort gameServicePort) {
+            GameServicePort gameServicePort,
+            TicTacToeGameStartPublisher ticTacToeGameStartPublisher) {
         this.loadLobbyPort = loadLobbyPort;
         this.saveLobbyPorts = saveLobbyPorts;
         this.loadGameMetadataPort = loadGameMetadataPort;
         this.gameServicePort = gameServicePort;
+        this.ticTacToeGameStartPublisher = ticTacToeGameStartPublisher;
     }
     
     @Override
@@ -51,22 +55,50 @@ public class StartGameUseCaseImpl implements StartGameUseCase {
         
         String sessionId = UUID.randomUUID().toString();
         
-        String gameServiceUrl = extractBaseUrl(gameMetadata.getGameUrlTemplate());
-        String createdSessionId = gameServicePort.createGameSession(
-            gameServiceUrl,
-            sessionId,
-            lobby.getParticipants(),
-            gameMetadata.getPlayerFieldMappingStrategy()
-        );
+        // Check if this is a Tic-Tac-Toe game that should use RabbitMQ integration
+        boolean isTicTacToeGame = gameMetadata.getGameName().equalsIgnoreCase("Tic-Tac-Toe") 
+            || gameMetadata.getGameName().equalsIgnoreCase("TicTacToe");
         
-        lobby.setGameSessionId(createdSessionId);
-        saveLobbyPorts.forEach(port -> port.saveLobby(lobby));
-        
-        lobby.commitEvents();
-        
-        String gameUrl = gameMetadata.buildGameUrl(createdSessionId);
-        
-        return new StartGameResponse(createdSessionId, gameUrl);
+        if (isTicTacToeGame) {
+            // For Tic-Tac-Toe, assign player marks (X/O) based on join order before saving
+            List<LobbyParticipant> participants = lobby.getParticipants();
+            if (participants.size() >= 1) {
+                participants.get(0).setTeamAssignment("X");
+            }
+            if (participants.size() >= 2) {
+                participants.get(1).setTeamAssignment("O");
+            }
+
+            // Set session id and persist lobby so team assignments are saved
+            lobby.setGameSessionId(sessionId);
+            saveLobbyPorts.forEach(port -> port.saveLobby(lobby));
+            
+            // Publish to RabbitMQ - Tic-Tac-Toe service will respond with game.started
+            ticTacToeGameStartPublisher.publishGameStart(lobby, sessionId);
+            
+            lobby.commitEvents();
+            
+            // Return response without URL - URLs will be set when game.started event arrives
+            return new StartGameResponse(sessionId, null);
+        } else {
+            // For other games, use the existing HTTP-based flow
+            String gameServiceUrl = extractBaseUrl(gameMetadata.getGameUrlTemplate());
+            String createdSessionId = gameServicePort.createGameSession(
+                gameServiceUrl,
+                sessionId,
+                lobby.getParticipants(),
+                gameMetadata.getPlayerFieldMappingStrategy()
+            );
+            
+            lobby.setGameSessionId(createdSessionId);
+            saveLobbyPorts.forEach(port -> port.saveLobby(lobby));
+            
+            lobby.commitEvents();
+            
+            String gameUrl = gameMetadata.buildGameUrl(createdSessionId);
+            
+            return new StartGameResponse(createdSessionId, gameUrl);
+        }
     }
     
     private String extractBaseUrl(String gameUrlTemplate) {

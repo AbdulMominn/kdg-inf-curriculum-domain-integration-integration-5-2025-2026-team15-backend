@@ -34,31 +34,47 @@ public class AchievementMessageListener {
     public void handleAchievementAcquired(AchievementAcquiredMessage message) {
         log.info("Received achievement acquired message for player: {}, achievement: {}", 
                  message.playerId(), message.achievementType());
-        
+
+        // Validate essential fields
+        if (message.playerId() == null || message.gameId() == null) {
+            log.warn("Ignoring achievement message missing playerId or gameId: {}", message);
+            return;
+        }
+
+        if (message.achievementType() == null) {
+            log.warn("Ignoring achievement message with no achievementType: {}", message);
+            return;
+        }
+
         try {
             PlayerId playerId = new PlayerId(message.playerId());
-            
-            Player player = loadPlayerPort.loadPlayer(playerId)
-                .orElseThrow(() -> new IllegalArgumentException("Player not found: " + playerId));
-            
+
+            // If player isn't present yet, log and skip rather than throwing
+            var playerOpt = loadPlayerPort.loadPlayer(playerId);
+            if (playerOpt.isEmpty()) {
+                log.warn("Player not found for achievement message, skipping: {}", playerId);
+                return;
+            }
+            Player player = playerOpt.get();
+
             PlayerAchievement achievement = PlayerAchievement.unlock(
                 playerId,
                 message.gameId(),
                 message.achievementType(),
                 message.achievementDescription()
             );
-            
+
             savePlayerAchievementPort.savePlayerAchievement(achievement);
-            
+
             player.unlockAchievement(achievement);
             savePlayerPort.savePlayer(player);
-            
+
             log.info("Successfully processed achievement {} for player: {}", 
                      message.achievementType(), message.playerId());
-            
+
         } catch (Exception e) {
             log.error("Error processing achievement message: {}", message, e);
-            throw e;
+            // Do not rethrow to avoid rejecting the message; it's better to log and proceed
         }
     }
 }

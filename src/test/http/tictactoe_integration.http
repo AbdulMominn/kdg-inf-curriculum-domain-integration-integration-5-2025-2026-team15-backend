@@ -1,0 +1,317 @@
+### Tic-Tac-Toe Integration Tests
+### This file tests the end-to-end flow of Tic-Tac-Toe game integration via RabbitMQ
+
+###############################################
+# AUTHENTICATION
+###############################################
+
+### Get Access Token for Player 1 (Host)
+# @name loginPlayer1
+POST {{keycloakUrl}}/realms/banditgames/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id={{clientId}}&client_secret={{clientSecret}}&username={{username1}}&password=password123
+
+> {%
+    client.global.set("access_token_1", response.body.access_token);
+%}
+
+### Get Access Token for Player 2
+# @name loginPlayer2
+POST {{keycloakUrl}}/realms/banditgames/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id={{clientId}}&client_secret={{clientSecret}}&username={{username2}}&password=password123
+
+> {%
+    client.global.set("access_token_2", response.body.access_token);
+%}
+
+###############################################
+# GAME REGISTRATION
+###############################################
+
+### 1. Register Tic-Tac-Toe Game (two-step flow)
+# @name registerTicTacToe
+POST {{baseUrl}}/api/games/register
+Content-Type: application/json
+Authorization: Bearer {{access_token_1}}
+
+{
+  "name": "Tic-Tac-Toe",
+  "backendUrl": "http://localhost:8083",
+  "genre": "PUZZLE"
+}
+
+> {%
+    client.global.set("ticTacToeGameId", response.body.gameId);
+    client.log("Tic-Tac-Toe Registered Game ID: " + response.body.gameId);
+%}
+
+### Get all games
+GET {{baseUrl}}/api/games
+Authorization: Bearer {{access_token_1}}
+
+###############################################
+# LOBBY CREATION AND PLAYER MANAGEMENT
+###############################################
+
+### 2. Create Lobby for Tic-Tac-Toe
+# @name createLobby
+POST {{baseUrl}}/api/lobbies
+Content-Type: application/json
+Authorization: Bearer {{access_token_1}}
+
+{
+  "gameId": "{{ticTacToeGameId}}",
+  "isPublic": true,
+  "password": null,
+  "maxPlayers": 2,
+  "aiOpponentEnabled": false,
+  "aiDifficulty": null
+}
+
+> {%
+    client.global.set("lobbyId", response.body.lobbyId);
+    client.log("Lobby ID: " + response.body.lobbyId);
+%}
+
+### 3. Player 2 Joins Lobby
+# @name player2Join
+POST {{baseUrl}}/api/lobbies/{{lobbyId}}/join
+Authorization: Bearer {{access_token_2}}
+
+### 4. Player 1 Marks Ready
+# @name player1Ready
+POST {{baseUrl}}/api/lobbies/{{lobbyId}}/ready
+Authorization: Bearer {{access_token_1}}
+
+### 5. Player 2 Marks Ready
+# @name player2Ready
+POST {{baseUrl}}/api/lobbies/{{lobbyId}}/ready
+Authorization: Bearer {{access_token_2}}
+
+###############################################
+# GAME START AND SESSION
+###############################################
+
+### 6. Start Game (triggers game.start RabbitMQ event)
+# @name startGame
+POST {{baseUrl}}/api/lobbies/{{lobbyId}}/start
+Authorization: Bearer {{access_token_1}}
+
+> {%
+    client.global.set("gameSessionId", response.body.gameSessionId);
+    client.global.set("gameUrl", response.body.gameUrl);
+    client.log("Game Session ID: " + response.body.gameSessionId);
+    client.log("Game URL: " + response.body.gameUrl);
+%}
+
+### Expected: This publishes game.start event to RabbitMQ
+### {
+###   "game_id": "session-uuid",
+###   "X_player_id": "player1-uuid",
+###   "X_player_name": "Player One",
+###   "O_player_id": "player2-uuid",
+###   "O_player_name": "Player Two",
+###   "vs_cpu": false,
+###   "cpu_skill": "EASY"
+### }
+
+### 7. Get Lobby Status (check for game URLs after game.started event)
+# @name getLobbyStatus
+GET {{baseUrl}}/api/lobbies/{{lobbyId}}
+Authorization: Bearer {{access_token_1}}
+
+### Expected response after game.started event arrives:
+### {
+###   "id": "lobby-uuid",
+###   "status": "IN_GAME",
+###   "gameSessionId": "session-uuid",
+###   "playerGameUrls": {
+###     "player1-uuid": "http://localhost:3001/game/session-uuid?player=X",
+###     "player2-uuid": "http://localhost:3001/game/session-uuid?player=O"
+###   }
+### }
+
+### 8. Simulate game.ended event (normally sent by Tic-Tac-Toe service)
+### This would be sent via RabbitMQ publisher in real scenario
+### For testing, we can manually verify the listener works
+
+### Mock game.ended payload for winner scenario:
+### {
+###   "game_id": "session-uuid",
+###   "result": "WIN",
+###   "winner_player_id": "player1-uuid",
+###   "winner_player_name": "Player One",
+###   "loser_player_id": "player2-uuid",
+###   "loser_player_name": "Player Two",
+###   "achievements": [
+###     {
+###       "player_id": "player1-uuid",
+###       "player_name": "Player One",
+###       "achievement_type": "WINNER",
+###       "achievement_description": "Win a game"
+###     },
+###     {
+###       "player_id": "player1-uuid",
+###       "player_name": "Player One",
+###       "achievement_type": "PLAY_FOR_X",
+###       "achievement_description": "Play as X"
+###     },
+###     {
+###       "player_id": "player2-uuid",
+###       "player_name": "Player Two",
+###       "achievement_type": "LOSER",
+###       "achievement_description": "Lose a game"
+###     },
+###     {
+###       "player_id": "player2-uuid",
+###       "player_name": "Player Two",
+###       "achievement_type": "PLAY_FOR_O",
+###       "achievement_description": "Play as O"
+###     }
+###   ],
+###   "message_type": "game.ended",
+###   "timestamp": "2025-12-24T10:00:00Z"
+### }
+
+###############################################
+# PLAYER STATS AND ACHIEVEMENTS
+###############################################
+
+### 9. Check Player 1 Stats (should show 1 win)
+# @name player1Stats
+GET {{baseUrl}}/api/players/{{player_id_1}}/stats
+Authorization: Bearer {{access_token_1}}
+
+### Expected:
+### {
+###   "gamesPlayed": 1,
+###   "wins": 1,
+###   "losses": 0,
+###   "draws": 0,
+###   "winRate": 1.0
+### }
+
+### 10. Check Player 2 Stats (should show 1 loss)
+# @name player2Stats
+GET {{baseUrl}}/api/players/{{player_id_2}}/stats
+Authorization: Bearer {{access_token_2}}
+
+### Expected:
+### {
+###   "gamesPlayed": 1,
+###   "wins": 0,
+###   "losses": 1,
+###   "draws": 0,
+###   "winRate": 0.0
+### }
+
+### 11. Check Player 1 Achievements
+# @name player1Achievements
+GET {{baseUrl}}/api/players/{{player_id_1}}/achievements
+Authorization: Bearer {{access_token_1}}
+
+### Expected to include:
+### - WINNER achievement
+### - PLAY_FOR_X achievement
+
+### 12. Check Final Lobby Status
+# @name finalLobbyStatus
+GET {{baseUrl}}/api/lobbies/{{lobbyId}}
+Authorization: Bearer {{access_token_1}}
+
+### Expected:
+### {
+###   "id": "lobby-uuid",
+###   "status": "FINISHED",
+###   "gameSessionId": "session-uuid",
+###   "winnerPlayerId": "player1-uuid"
+### }
+
+###############################################
+# TIE SCENARIO
+###############################################
+
+### 13. Create New Lobby for Tie Test
+# @name createTieLobby
+POST {{baseUrl}}/api/lobbies
+Content-Type: application/json
+Authorization: Bearer {{access_token_1}}
+
+{
+  "gameId": "{{ticTacToeGameId}}",
+  "isPublic": true,
+  "password": null,
+  "maxPlayers": 2,
+  "aiOpponentEnabled": false,
+  "aiDifficulty": null
+}
+
+> {%
+    client.global.set("tieLobbyId", response.body.lobbyId);
+    client.log("Tie Lobby ID: " + response.body.lobbyId);
+%}
+
+### Mock game.ended payload for tie scenario:
+### {
+###   "game_id": "session-uuid-2",
+###   "result": "TIE",
+###   "winner_player_id": null,
+###   "winner_player_name": null,
+###   "loser_player_id": null,
+###   "loser_player_name": null,
+###   "achievements": [
+###     {
+###       "player_id": "player1-uuid",
+###       "player_name": "Player One",
+###       "achievement_type": "TIE",
+###       "achievement_description": "End game in a tie"
+###     },
+###     {
+###       "player_id": "player2-uuid",
+###       "player_name": "Player Two",
+###       "achievement_type": "TIE",
+###       "achievement_description": "End game in a tie"
+###     }
+###   ],
+###   "message_type": "game.ended",
+###   "timestamp": "2025-12-24T11:00:00Z"
+### }
+
+###############################################
+# CPU OPPONENT SCENARIO
+###############################################
+
+### 14. Create Lobby with CPU Opponent
+# @name createCpuLobby
+POST {{baseUrl}}/api/lobbies
+Content-Type: application/json
+Authorization: Bearer {{access_token_1}}
+
+{
+  "gameId": "{{ticTacToeGameId}}",
+  "isPublic": false,
+  "password": null,
+  "maxPlayers": 2,
+  "aiOpponentEnabled": true,
+  "aiDifficulty": "MEDIUM"
+}
+
+> {%
+    client.global.set("cpuLobbyId", response.body.lobbyId);
+    client.log("CPU Lobby ID: " + response.body.lobbyId);
+%}
+
+### Expected game.start event for CPU game:
+### {
+###   "game_id": "session-uuid-3",
+###   "X_player_id": "player1-uuid",
+###   "X_player_name": "Player One",
+###   "O_player_id": "cpu-player-uuid",
+###   "O_player_name": "CPU",
+###   "vs_cpu": true,
+###   "cpu_skill": "MEDIUM",
+###   "player_mark": "X"
+### }

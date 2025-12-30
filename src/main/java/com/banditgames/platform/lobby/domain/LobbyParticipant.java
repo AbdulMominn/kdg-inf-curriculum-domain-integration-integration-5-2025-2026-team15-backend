@@ -10,7 +10,7 @@ public class LobbyParticipant {
     private final PlayerId playerId;
     private final String displayName;
     private final Instant joinedAt;
-    private final String teamAssignment;
+    private String teamAssignment;
     private boolean isReady;
     
     public LobbyParticipant(PlayerId playerId, String displayName, String teamAssignment) {
@@ -27,5 +27,9 @@ public class LobbyParticipant {
     
     public void toggleReady() {
         this.isReady = !this.isReady;
+    }
+
+    public void setTeamAssignment(String teamAssignment) {
+        this.teamAssignment = teamAssignment;
     }
 }

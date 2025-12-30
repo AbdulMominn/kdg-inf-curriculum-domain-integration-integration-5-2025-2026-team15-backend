@@ -8,9 +8,7 @@ import com.banditgames.platform.lobby.port.out.SaveLobbyPort;
 import com.banditgames.platform.players.domain.PlayerId;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Component
@@ -42,6 +40,12 @@ public class LobbyJpaAdapter implements LoadLobbyPort, SaveLobbyPort {
     }
     
     @Override
+    public Optional<Lobby> loadLobbyByGameSessionId(String gameSessionId) {
+        return repository.findByGameSessionId(gameSessionId)
+            .map(this::toDomain);
+    }
+    
+    @Override
     public Lobby saveLobby(Lobby lobby) {
         LobbyJpaEntity entity = toEntity(lobby);
         repository.save(entity);
@@ -66,8 +70,22 @@ public class LobbyJpaAdapter implements LoadLobbyPort, SaveLobbyPort {
             entity.getPasswordHash(),
             entity.getMaxPlayers(),
             entity.isAiOpponentEnabled(),
-            entity.getAiDifficulty() != null ? SkillLevel.valueOf(entity.getAiDifficulty()) : null
+            entity.getAiDifficulty() != null ? SkillLevel.valueOf(entity.getAiDifficulty()) : null,
+            entity.getGameOptions() != null ? entity.getGameOptions() : new HashMap<>()
         );
+        
+        Map<PlayerId, String> playerGameUrls = null;
+        if (entity.getPlayerGameUrls() != null) {
+            playerGameUrls = entity.getPlayerGameUrls().entrySet().stream()
+                .collect(Collectors.toMap(
+                    e -> new PlayerId(UUID.fromString(e.getKey())),
+                    Map.Entry::getValue
+                ));
+        }
+        
+        PlayerId winnerPlayerId = entity.getWinnerPlayerId() != null 
+            ? new PlayerId(entity.getWinnerPlayerId()) 
+            : null;
         
         return new Lobby(
             new LobbyId(entity.getId()),
@@ -78,7 +96,9 @@ public class LobbyJpaAdapter implements LoadLobbyPort, SaveLobbyPort {
             LobbyStatus.valueOf(entity.getStatus()),
             entity.getCreatedAt(),
             entity.getExpiresAt(),
-            entity.getGameSessionId()
+            entity.getGameSessionId(),
+            playerGameUrls,
+            winnerPlayerId
         );
     }
     
@@ -95,9 +115,24 @@ public class LobbyJpaAdapter implements LoadLobbyPort, SaveLobbyPort {
         entity.setAiDifficulty(lobby.getSettings().getAiDifficulty() != null 
             ? lobby.getSettings().getAiDifficulty().name() 
             : null);
+        entity.setGameOptions(lobby.getSettings().getGameOptions());
         entity.setCreatedAt(lobby.getCreatedAt());
         entity.setExpiresAt(lobby.getExpiresAt());
         entity.setGameSessionId(lobby.getGameSessionId());
+        
+        // Map playerGameUrls
+        if (lobby.getPlayerGameUrls() != null && !lobby.getPlayerGameUrls().isEmpty()) {
+            Map<String, String> urlsMap = lobby.getPlayerGameUrls().entrySet().stream()
+                .collect(Collectors.toMap(
+                    e -> e.getKey().id().toString(),
+                    Map.Entry::getValue
+                ));
+            entity.setPlayerGameUrls(urlsMap);
+        }
+        
+        entity.setWinnerPlayerId(lobby.getWinnerPlayerId() != null 
+            ? lobby.getWinnerPlayerId().id() 
+            : null);
         
         entity.getParticipants().clear();
         for (LobbyParticipant participant : lobby.getParticipants()) {
